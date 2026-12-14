@@ -49,7 +49,26 @@ cd mobile; flutter pub get; flutter run -d chrome
 ```
 
 On an Android emulator, use `flutter run` instead. It reaches the API at `10.0.2.2:5116` automatically.
-On a real phone, build with `--dart-define=API_BASE_URL=http://<your-PC-IP>:5116` and put the phone on the same Wi-Fi.
+**On a real Android phone (APK):**
+
+1. Find your PC's Wi-Fi IP with `ipconfig`, for example `192.168.0.104`.
+2. Start the API so the network can reach it:
+
+   ```powershell
+   dotnet run --project backend/src/Nimbu.Api --launch-profile lan
+   ```
+
+   If Windows Firewall asks about `dotnet`, allow **Private networks**.
+3. Build the APK:
+
+   ```powershell
+   cd mobile; flutter build apk --release --dart-define=API_BASE_URL=http://192.168.0.104:5116
+   ```
+
+4. Copy `mobile/build/app/outputs/flutter-apk/app-release.apk` to the phone and install it. You may need to allow installs from unknown sources.
+5. Keep the phone on the same Wi-Fi as the PC.
+
+The APK allows plain `http://` so it can reach your PC. Builds pointed at the HTTPS Render URL don't need that.
 
 ### Step by step (what `dev.ps1` does)
 
