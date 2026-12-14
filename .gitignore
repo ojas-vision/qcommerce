@@ -1,0 +1,29 @@
+# Local development database (created by scripts/dev-db.ps1)
+.devdb/
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/**/ephemeral/
+
+# Secrets and editor files
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+.vscode/
+!.vscode/extensions.json
