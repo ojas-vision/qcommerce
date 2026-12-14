@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { API_URL } from './config';
 import { AuthResponse, OtpRequestResponse, Role, User } from './models';
 
-const STORAGE_KEY = 'nimbu.session';
+const STORAGE_KEY = 'ojas.session';
 
 interface Session { accessToken: string; accessTokenExpiresAt: string; refreshToken: string; user: User; }
 

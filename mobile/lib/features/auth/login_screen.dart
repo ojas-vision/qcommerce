@@ -65,8 +65,16 @@ class _LoginScreenState extends State<LoginScreen> {
         child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
             children: [
-              const Align(
-                  alignment: Alignment.centerLeft, child: NimbuLogo(size: 64)),
+              const Row(children: [
+                OjasLogo(size: 64),
+                SizedBox(width: 14),
+                Text('Ojas',
+                    style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w900,
+                        color: Brand.green,
+                        letterSpacing: -0.5)),
+              ]),
               const SizedBox(height: 20),
               const Text('Groceries in minutes.',
                   style: TextStyle(

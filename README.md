@@ -1,7 +1,7 @@
-# Nimbu: quick-commerce, end to end
+# Ojas: quick-commerce, end to end
 
-Nimbu is a learning project that does what a 10-minute grocery app does. Customers order from the nearest dark store, staff pack the order, a rider picks it up and delivers it, and an admin runs the business.
-The name, the lime logo (`branding/nimbu-logo.svg`), the colours and the UI are all original.
+Ojas is a learning project that does what a 10-minute grocery app does. Customers order from the nearest dark store, staff pack the order, a rider picks it up and delivers it, and an admin runs the business.
+The name, the logo (`branding/ojas-logo.svg`, a citrus slice that doubles as the "O"), the colours and the UI are all original.
 
 | Part | Tech | Folder |
 |---|---|---|
@@ -55,7 +55,7 @@ On an Android emulator, use `flutter run` instead. It reaches the API at `10.0.2
 2. Start the API so the network can reach it:
 
    ```powershell
-   dotnet run --project backend/src/Nimbu.Api --launch-profile lan
+   dotnet run --project backend/src/Ojas.Api --launch-profile lan
    ```
 
    If Windows Firewall asks about `dotnet`, allow **Private networks**.
@@ -77,7 +77,7 @@ The APK allows plain `http://` so it can reach your PC. Builds pointed at the HT
 ```
 
 ```powershell
-dotnet run --project backend/src/Nimbu.Api --launch-profile http
+dotnet run --project backend/src/Ojas.Api --launch-profile http
 ```
 
 ```powershell
@@ -106,7 +106,7 @@ It ends with `All checks passed.`
 Unit tests:
 
 ```powershell
-dotnet test backend/Nimbu.slnx
+dotnet test backend/Ojas.slnx
 ```
 
 ```powershell
@@ -120,10 +120,10 @@ You log in with a phone number and a one-time code. Locally no SMS is sent: the 
 | Phone | Name | Roles | Where |
 |---|---|---|---|
 | 9000000004 | Chitra | Customer | Home address in Koramangala |
-| 9000000002 | Sanjay | Store staff | Nimbu Koramangala |
-| 9000000003 | Ravi | Rider | Nimbu Koramangala |
+| 9000000002 | Sanjay | Store staff | Ojas Koramangala |
+| 9000000003 | Ravi | Rider | Ojas Koramangala |
 | 9000000001 | Asha | Admin + Customer | all stores |
-| 9000000005 | Meera | Customer + Rider | Nimbu Indiranagar |
+| 9000000005 | Meera | Customer + Rider | Ojas Indiranagar |
 
 Any other number signs up as a new customer.
 
@@ -170,7 +170,7 @@ The customer's tracking screen follows every step live.
                                                            └──────────────────────────────┘
 ```
 
-The API is a **modular monolith**: one deployable, split by feature under `backend/src/Nimbu.Api/Features/`.
+The API is a **modular monolith**: one deployable, split by feature under `backend/src/Ojas.Api/Features/`.
 
 | Module | What it does |
 |---|---|
@@ -205,8 +205,8 @@ PendingPayment ─▶ Placed ─▶ Accepted ─▶ Packing ─▶ ReadyForPicku
 - Health check: `/health`.
 
 **Database:**
-- Changes go through EF Core migrations in `backend/src/Nimbu.Api/Data/Migrations`.
-- To add one: `dotnet ef migrations add <Name> -p backend/src/Nimbu.Api -o Data/Migrations`.
+- Changes go through EF Core migrations in `backend/src/Ojas.Api/Data/Migrations`.
+- To add one: `dotnet ef migrations add <Name> -p backend/src/Ojas.Api -o Data/Migrations`.
 - Tables and columns use snake_case.
 
 ## Deploy free: Render + Neon
@@ -215,7 +215,7 @@ Total cost is ₹0. You need a GitHub account, a [Render](https://render.com) ac
 
 ### 1. Database on Neon
 
-1. Create a Neon project, for example `nimbu`, in a region near your Render region (Singapore suits India).
+1. Create a Neon project, for example `ojas`, in a region near your Render region (Singapore suits India).
 2. In **Connection details**, copy the connection string. It looks like `postgresql://user:pass@ep-xxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`.
 3. **Pooled or direct?**
    - Neon shows two hosts: the normal one and one ending in `-pooler`, which goes through PgBouncer.
@@ -228,7 +228,7 @@ Total cost is ₹0. You need a GitHub account, a [Render](https://render.com) ac
 ### 2. Push the repo to GitHub
 
 ```powershell
-git remote add origin https://github.com/<you>/nimbu.git
+git remote add origin https://github.com/<you>/ojas.git
 ```
 
 ```powershell
@@ -238,17 +238,17 @@ git push -u origin main
 ### 3. API and web console on Render
 
 1. In Render: **New → Blueprint**, then pick your repo. Render reads `render.yaml` and proposes two services:
-   - **nimbu-api**: Docker web service on the free plan. It builds `backend/Dockerfile`; there is no pre-deploy step because the API migrates itself on boot.
-   - **nimbu-web**: static site. It builds the Angular console with `API_URL` baked into `config.js`, and has an SPA rewrite.
+   - **ojas-api**: Docker web service on the free plan. It builds `backend/Dockerfile`; there is no pre-deploy step because the API migrates itself on boot.
+   - **ojas-web**: static site. It builds the Angular console with `API_URL` baked into `config.js`, and has an SPA rewrite.
 2. When asked for **DATABASE_URL**, paste the Neon connection string. `Jwt__Secret` and `Payments__KeySecret` are generated by Render.
-3. After the first deploy, check the real service URLs. If your names differ from `nimbu-api` / `nimbu-web`:
-   - Set `API_URL` on **nimbu-web** to the API's URL, then redeploy it.
-   - Set `Cors__Origins` on **nimbu-api** to the web URL.
+3. After the first deploy, check the real service URLs. If your names differ from `ojas-api` / `ojas-web`:
+   - Set `API_URL` on **ojas-web** to the API's URL, then redeploy it.
+   - Set `Cors__Origins` on **ojas-api** to the web URL.
 4. Open `https://<api>.onrender.com/health`. It should say `Healthy`. Then open the console URL and log in as 9000000001 / 123456.
 5. Point the mobile app at the API:
 
    ```powershell
-   cd mobile; flutter build apk --dart-define=API_BASE_URL=https://nimbu-api.onrender.com
+   cd mobile; flutter build apk --dart-define=API_BASE_URL=https://ojas-api.onrender.com
    ```
 
 All environment variables are listed in `backend/.env.example`. Never commit real values.
@@ -316,13 +316,13 @@ What to add as it grows, roughly in this order:
 ```
 backend/
   Dockerfile, .env.example
-  src/Nimbu.Api/
+  src/Ojas.Api/
     Program.cs              wiring: DB, auth, CORS, rate limits, SignalR, ProblemDetails, migrate + seed
     Common/                 errors, paging, phone and DATABASE_URL helpers, geo
     Data/                   entities, DbContext, seed data, migrations
     Features/               Auth, Catalog, Inventory, Customers, Orders, Payments, Admin
     Realtime/               SignalR hub + notifier
-  tests/Nimbu.Api.Tests/    unit tests (state machine, fees, helpers)
+  tests/Ojas.Api.Tests/    unit tests (state machine, fees, helpers)
 web/                        Angular console. src/app/{core,layout,pages,shared}; public/config.js holds the API URL
 mobile/                     Flutter app. lib/{core,ui,features/{auth,customer,rider,store,admin,shared}}
 scripts/                    dev.ps1, dev-db.ps1, smoke-test.ps1

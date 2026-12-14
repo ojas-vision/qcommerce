@@ -1,8 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/Nimbu.Api/Nimbu.Api.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/Nimbu.Api.Tests/Nimbu.Api.Tests.csproj" />
-  </Folder>
-</Solution>

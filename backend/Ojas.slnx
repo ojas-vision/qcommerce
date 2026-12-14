@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ojas.Api/Ojas.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ojas.Api.Tests/Ojas.Api.Tests.csproj" />
+  </Folder>
+</Solution>

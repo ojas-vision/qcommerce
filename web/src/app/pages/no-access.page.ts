@@ -11,7 +11,7 @@ import { LogoComponent } from '../shared/ui';
       <div class="card card-pad box">
         <nb-logo [size]="48" />
         <h1>This console is for store staff and admins</h1>
-        <p class="muted">You are signed in as <b>{{ auth.roles().join(' + ') }}</b>. Customers shop and riders deliver in the Nimbu mobile app.
+        <p class="muted">You are signed in as <b>{{ auth.roles().join(' + ') }}</b>. Customers shop and riders deliver in the Ojas mobile app.
           If you should have staff access, ask an admin to add the role under <i>Users &amp; roles</i>, then sign in again.</p>
         <div class="row"><button class="btn" (click)="recheck()">Check again</button><button class="btn btn-ghost" (click)="auth.logout()">Sign out</button></div>
       </div>

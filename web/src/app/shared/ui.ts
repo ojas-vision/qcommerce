@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 import { OrderStatus, STATUS_LABEL } from '../core/models';
 
-/** The Nimbu mark (same artwork as branding/nimbu-logo.svg). */
+/** The Ojas mark (same artwork as branding/ojas-logo.svg). */
 @Component({
   selector: 'nb-logo',
   template: `

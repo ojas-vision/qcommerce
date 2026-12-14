@@ -1,5 +1,5 @@
 <#
-  Local PostgreSQL for Nimbu, kept inside the repo folder (.devdb, git-ignored) on port 5433,
+  Local PostgreSQL for Ojas, kept inside the repo folder (.devdb, git-ignored) on port 5433,
   so it never touches a PostgreSQL you already run on 5432.
 
     .\scripts\dev-db.ps1            # create (first time) and start
@@ -48,6 +48,6 @@ if (-not (Test-Running)) {
         Start-Sleep -Milliseconds 500
     }
 }
-$exists = & (Join-Path $bin 'psql.exe') -h localhost -p $Port -U postgres -tAc "select 1 from pg_database where datname = 'nimbu'"
-if ($exists -ne '1') { & (Join-Path $bin 'createdb.exe') -h localhost -p $Port -U postgres nimbu }
-Write-Host "PostgreSQL is running on localhost:$Port (database 'nimbu', user 'postgres', no password)."
+$exists = & (Join-Path $bin 'psql.exe') -h localhost -p $Port -U postgres -tAc "select 1 from pg_database where datname = 'ojas'"
+if ($exists -ne '1') { & (Join-Path $bin 'createdb.exe') -h localhost -p $Port -U postgres ojas }
+Write-Host "PostgreSQL is running on localhost:$Port (database 'ojas', user 'postgres', no password)."

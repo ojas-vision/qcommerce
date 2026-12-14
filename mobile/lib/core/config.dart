@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-/// Where the Nimbu API lives. Override at build time:
-///   flutter run --dart-define=API_BASE_URL=https://nimbu-api.onrender.com
+/// Where the Ojas API lives. Override at build time:
+///   flutter run --dart-define=API_BASE_URL=https://ojas-api.onrender.com
 /// Defaults: the Android emulator reaches the host PC at 10.0.2.2; everything else uses localhost.
 class AppConfig {
   static const _fromEnv = String.fromEnvironment('API_BASE_URL');

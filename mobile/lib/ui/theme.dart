@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// Nimbu brand: leaf green + lime yellow on warm off-white.
+/// Ojas brand: leaf green + lime yellow on warm off-white.
 class Brand {
   static const green = Color(0xFF0B6B3A);
   static const greenDark = Color(0xFF063D22);

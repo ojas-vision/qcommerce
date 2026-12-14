@@ -12,12 +12,12 @@ import { LogoComponent } from '../shared/ui';
     <div class="wrap">
       <section class="hero">
         <nb-logo [size]="56" />
-        <h1>Nimbu console</h1>
+        <h1>Ojas console</h1>
         <p>Run the dark store, watch orders move in real time and manage who can do what.</p>
         <ul>
           <li><strong>Admins</strong> see every order, user and store.</li>
           <li><strong>Store staff</strong> accept, pack and hand over orders, and keep stock right.</li>
-          <li><strong>Customers and riders</strong> use the Nimbu mobile app.</li>
+          <li><strong>Customers and riders</strong> use the Ojas mobile app.</li>
         </ul>
       </section>
 

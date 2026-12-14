@@ -24,8 +24,8 @@ class ApiException implements Exception {
 /// * [activeRole] is the role whose screens are showing. A user with several roles switches between them.
 /// * For a hardened production app store tokens in flutter_secure_storage instead of shared_preferences.
 class Session extends ChangeNotifier {
-  static const _key = 'nimbu.session';
-  static const _roleKey = 'nimbu.activeRole';
+  static const _key = 'ojas.session';
+  static const _roleKey = 'ojas.activeRole';
 
   final http.Client _http = http.Client();
   String? _access;
@@ -157,7 +157,7 @@ class Session extends ChangeNotifier {
           0, 'The server took too long to answer. Please try again.');
     } catch (_) {
       throw ApiException(0,
-          'Cannot reach Nimbu. Check your connection (API: ${AppConfig.apiBaseUrl}).');
+          'Cannot reach Ojas. Check your connection (API: ${AppConfig.apiBaseUrl}).');
     }
 
     if (res.statusCode == 401 && auth && !retried && _refresh != null) {

@@ -19,12 +19,12 @@ import 'ui/widgets.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final session = Session()..restore();
-  runApp(NimbuApp(session: session));
+  runApp(OjasApp(session: session));
 }
 
-class NimbuApp extends StatelessWidget {
+class OjasApp extends StatelessWidget {
   final Session session;
-  const NimbuApp({super.key, required this.session});
+  const OjasApp({super.key, required this.session});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +37,7 @@ class NimbuApp extends StatelessWidget {
         ChangeNotifierProvider(create: (c) => ShopState(c.read<Api>())),
       ],
       child: MaterialApp(
-        title: 'Nimbu',
+        title: 'Ojas',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         home: const RoleRouter(),
@@ -55,7 +55,7 @@ class RoleRouter extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = context.watch<Session>();
     if (!session.ready) {
-      return const Scaffold(body: Center(child: NimbuLogo(size: 72)));
+      return const Scaffold(body: Center(child: OjasLogo(size: 72)));
     }
     if (!session.isLoggedIn) return const LoginScreen();
 

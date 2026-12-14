@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nimbu/core/models.dart';
-import 'package:nimbu/ui/theme.dart';
+import 'package:ojas/core/models.dart';
+import 'package:ojas/ui/theme.dart';
 
 void main() {
   test('user roles parse from API names', () {
@@ -9,11 +9,11 @@ void main() {
       'phone': '+919000000005',
       'name': 'Meera',
       'roles': ['Customer', 'Rider', 'Unknown'],
-      'store': {'id': 's1', 'name': 'Nimbu Indiranagar'},
+      'store': {'id': 's1', 'name': 'Ojas Indiranagar'},
       'isActive': true,
     });
     expect(u.roles, [Role.customer, Role.rider]);
-    expect(u.store!.name, 'Nimbu Indiranagar');
+    expect(u.store!.name, 'Ojas Indiranagar');
     expect(roleToApi(Role.storeStaff), 'StoreStaff');
   });
 

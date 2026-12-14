@@ -1,10 +1,10 @@
-# Nimbu API container. Render builds this on its free plan (Render has no native .NET runtime, so Docker it is).
+# Ojas API container. Render builds this on its free plan (Render has no native .NET runtime, so Docker it is).
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY src/Nimbu.Api/Nimbu.Api.csproj src/Nimbu.Api/
-RUN dotnet restore src/Nimbu.Api/Nimbu.Api.csproj
+COPY src/Ojas.Api/Ojas.Api.csproj src/Ojas.Api/
+RUN dotnet restore src/Ojas.Api/Ojas.Api.csproj
 COPY src/ src/
-RUN dotnet publish src/Nimbu.Api/Nimbu.Api.csproj -c Release -o /app --no-restore
+RUN dotnet publish src/Ojas.Api/Ojas.Api.csproj -c Release -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
@@ -14,4 +14,4 @@ ENV ASPNETCORE_ENVIRONMENT=Production \
 # Render injects PORT (10000 by default); Program.cs listens on it.
 EXPOSE 10000
 USER $APP_UID
-ENTRYPOINT ["dotnet", "Nimbu.Api.dll"]
+ENTRYPOINT ["dotnet", "Ojas.Api.dll"]

@@ -6,10 +6,10 @@ import '../core/models.dart';
 import '../core/session.dart';
 import 'theme.dart';
 
-/// The Nimbu mark: a lime slice on a leaf-green tile (same artwork as branding/nimbu-logo.svg).
-class NimbuLogo extends StatelessWidget {
+/// The Ojas mark: a lime slice on a leaf-green tile (same artwork as branding/ojas-logo.svg).
+class OjasLogo extends StatelessWidget {
   final double size;
-  const NimbuLogo({super.key, this.size = 40});
+  const OjasLogo({super.key, this.size = 40});
   @override
   Widget build(BuildContext context) =>
       CustomPaint(size: Size.square(size), painter: _LogoPainter());

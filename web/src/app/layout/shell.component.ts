@@ -24,7 +24,7 @@ const NAV: NavItem[] = [
   imports: [RouterOutlet, RouterLink, RouterLinkActive, LogoComponent],
   template: `
     <aside class="side">
-      <a class="brand" routerLink="/"><nb-logo [size]="34" /><span>Nimbu<small>console</small></span></a>
+      <a class="brand" routerLink="/"><nb-logo [size]="34" /><span>Ojas<small>console</small></span></a>
       <nav>
         @for (item of nav(); track item.path) {
           <a [routerLink]="item.path" routerLinkActive="active"><span class="ico">{{ item.icon }}</span>{{ item.label }}</a>

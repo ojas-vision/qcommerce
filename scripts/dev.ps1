@@ -9,7 +9,7 @@ $root = Split-Path $PSScriptRoot -Parent
 & (Join-Path $PSScriptRoot 'dev-db.ps1')
 
 Start-Process powershell -WorkingDirectory (Join-Path $root 'backend') -ArgumentList '-NoExit', '-Command',
-    'dotnet run --project src/Nimbu.Api --launch-profile http'
+    'dotnet run --project src/Ojas.Api --launch-profile http'
 
 $web = Join-Path $root 'web'
 $install = if (Test-Path (Join-Path $web 'node_modules')) { '' } else { 'npm install; ' }

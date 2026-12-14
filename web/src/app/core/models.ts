@@ -1,4 +1,4 @@
-// Shapes returned by the Nimbu API (see backend DTOs). Kept by hand; at scale generate them from /openapi/v1.json.
+// Shapes returned by the Ojas API (see backend DTOs). Kept by hand; at scale generate them from /openapi/v1.json.
 
 export type Role = 'Customer' | 'Rider' | 'StoreStaff' | 'Admin';
 export const ALL_ROLES: Role[] = ['Customer', 'Rider', 'StoreStaff', 'Admin'];

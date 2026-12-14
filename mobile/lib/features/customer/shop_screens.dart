@@ -167,7 +167,7 @@ class _Header extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Row(children: [
-        const NimbuLogo(size: 40),
+        const OjasLogo(size: 40),
         const SizedBox(width: 12),
         Expanded(
           child: InkWell(

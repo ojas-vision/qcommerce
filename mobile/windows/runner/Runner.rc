@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "app.nimbu" "\0"
-            VALUE "FileDescription", "nimbu" "\0"
+            VALUE "CompanyName", "app.ojas" "\0"
+            VALUE "FileDescription", "ojas" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "nimbu" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 app.nimbu. All rights reserved." "\0"
-            VALUE "OriginalFilename", "nimbu.exe" "\0"
-            VALUE "ProductName", "nimbu" "\0"
+            VALUE "InternalName", "ojas" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 app.ojas. All rights reserved." "\0"
+            VALUE "OriginalFilename", "ojas.exe" "\0"
+            VALUE "ProductName", "ojas" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

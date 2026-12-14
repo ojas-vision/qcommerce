@@ -1,7 +1,7 @@
 import 'models.dart';
 import 'session.dart';
 
-/// Typed calls to the Nimbu API, grouped by role.
+/// Typed calls to the Ojas API, grouped by role.
 class Api {
   final Session s;
   Api(this.s);
