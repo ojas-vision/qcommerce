@@ -53,8 +53,12 @@ import { ModalComponent, PagerComponent } from '../shared/ui';
         </div>
         <label class="field">Description <textarea rows="3" [(ngModel)]="d.description"></textarea></label>
         <label class="check"><input type="checkbox" [(ngModel)]="d.isActive" /> On sale (visible to customers)</label>
-        <p class="small muted">New products start with 0 stock in every store; set stock under Inventory.</p>
+        @if (!d.id) {
+          <label class="field">Starting stock in every store <input type="number" min="0" step="1" [(ngModel)]="initialStock" /></label>
+          <p class="small muted">You can change each store's stock later under Stock.</p>
+        }
         <ng-container footer>
+          @if (d.id) { <button class="btn btn-danger" [disabled]="saving()" (click)="remove(d)">Delete</button><span class="spacer"></span> }
           <button class="btn" (click)="draft.set(null)">Cancel</button>
           <button class="btn btn-primary" [disabled]="saving()" (click)="save(d)">Save</button>
         </ng-container>
@@ -72,6 +76,7 @@ export class ProductsPage implements OnInit {
   protected categoryId = signal('');
   protected draft = signal<Partial<Product> | null>(null);
   protected saving = signal(false);
+  protected initialStock = 25;
   private current = 1;
 
   async ngOnInit() {
@@ -84,14 +89,25 @@ export class ProductsPage implements OnInit {
     this.page.set(await this.api.products({ search: this.search(), categoryId: this.categoryId(), page, pageSize: 20 }));
   }
 
-  openNew() { this.draft.set({ name: '', unit: '', mrp: 0, price: 0, icon: '🛒', isActive: true, categoryId: this.categories()[0]?.id }); }
+  openNew() { this.initialStock = 25; this.draft.set({ name: '', unit: '', mrp: 0, price: 0, icon: '🥟', isActive: true, categoryId: this.categories()[0]?.id }); }
   openEdit(p: Product) { this.draft.set({ ...p }); }
 
   async save(d: Partial<Product>) {
     this.saving.set(true);
     try {
-      await this.api.saveProduct({ ...d, imageUrl: d.imageUrl || null, description: d.description || null });
+      await this.api.saveProduct({ ...d, imageUrl: d.imageUrl || null, description: d.description || null, ...(d.id ? {} : { initialStock: this.initialStock }) } as Partial<Product>);
       this.toast.success('Product saved');
+      this.draft.set(null);
+      await this.load();
+    } catch { /* toast */ } finally { this.saving.set(false); }
+  }
+
+  async remove(d: Partial<Product>) {
+    if (!d.id || !confirm(`Delete "${d.name}"? This cannot be undone.`)) return;
+    this.saving.set(true);
+    try {
+      const r = await this.api.deleteProduct(d.id);
+      this.toast.success(r.message);
       this.draft.set(null);
       await this.load();
     } catch { /* toast */ } finally { this.saving.set(false); }

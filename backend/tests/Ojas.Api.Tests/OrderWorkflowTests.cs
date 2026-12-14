@@ -93,8 +93,8 @@ public class HelperTests
         Assert.Equal("Host=localhost;Database=x", DatabaseUrl.ToNpgsql("Host=localhost;Database=x"));
 
     [Fact]
-    public void Distance_between_the_two_demo_stores_is_about_4_km() =>
-        Assert.InRange(Geo.DistanceKm(12.9352, 77.6245, 12.9719, 77.6412), 4.0, 4.8);
+    public void Distance_between_the_two_demo_stores_is_about_5_6_km() =>
+        Assert.InRange(Geo.DistanceKm(23.0365, 72.5611, 23.0258, 72.5073), 5.3, 5.9);
 
     [Fact]
     public void Snake_case_names() => Assert.Equal("order_status_events", AppDbContext.ToSnake("OrderStatusEvents"));

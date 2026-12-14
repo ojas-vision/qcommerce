@@ -178,7 +178,7 @@ class _QueueState extends State<_Queue> {
                           if (o.riderName != null)
                             Text('🛵 ${o.riderName}',
                                 style: const TextStyle(
-                                    color: Brand.green,
+                                    color: Brand.primary,
                                     fontWeight: FontWeight.w600)),
                           const SizedBox(height: 10),
                           Row(children: [
@@ -211,7 +211,7 @@ class _QueueState extends State<_Queue> {
                               Expanded(
                                 child: FilledButton(
                                   style: FilledButton.styleFrom(
-                                      backgroundColor: Brand.lime,
+                                      backgroundColor: Brand.accent,
                                       foregroundColor: Brand.ink),
                                   onPressed: _busy == o.id
                                       ? null

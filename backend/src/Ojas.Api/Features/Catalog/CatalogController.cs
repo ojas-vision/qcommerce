@@ -7,6 +7,8 @@ using Ojas.Api.Data;
 
 namespace Ojas.Api.Features.Catalog;
 
+public record DeleteResult(bool Deleted, bool Hidden, string Message);
+
 public record CategoryDto(Guid Id, string Name, string Slug, string? ImageUrl, string? Icon, string Color, int SortOrder, bool IsActive);
 
 /// <summary>Product as a customer sees it. <c>Stock</c> is the quantity in the chosen store (0 when no store given).</summary>
@@ -35,15 +37,17 @@ public class CatalogController(AppDbContext db) : ControllerBase
 
     [HttpGet("products/{id:guid}")]
     public async Task<ProductDto> Product(Guid id, [FromQuery] Guid? storeId, CancellationToken ct) =>
-        await CatalogQueries.Products(db, new ProductQuery(null, null, storeId), activeOnly: true)
-            .FirstOrDefaultAsync(p => p.Id == id, ct) ?? throw AppException.NotFound("Product");
+        await CatalogQueries.Products(db, new ProductQuery(null, null, storeId), activeOnly: true, onlyId: id)
+            .FirstOrDefaultAsync(ct) ?? throw AppException.NotFound("Product");
 }
 
 public static class CatalogQueries
 {
-    public static IQueryable<ProductDto> Products(AppDbContext db, ProductQuery q, bool activeOnly)
+    /// <param name="onlyId">Load just this product. Filter here, before the DTO projection: EF cannot filter on a DTO.</param>
+    public static IQueryable<ProductDto> Products(AppDbContext db, ProductQuery q, bool activeOnly, Guid? onlyId = null)
     {
         var products = db.Products.AsQueryable();
+        if (onlyId is { } id) products = products.Where(p => p.Id == id);
         if (activeOnly) products = products.Where(p => p.IsActive && p.Category!.IsActive);
         if (q.CategoryId is { } cat) products = products.Where(p => p.CategoryId == cat);
         if (!string.IsNullOrWhiteSpace(q.Search))
@@ -52,20 +56,30 @@ public static class CatalogQueries
             products = products.Where(p => EF.Functions.ILike(p.Name, term) || EF.Functions.ILike(p.Category!.Name, term));
         }
 
-        var storeId = q.StoreId;
-        var withStock = products.Select(p => new
-        {
-            p,
-            Stock = storeId == null ? 0 : db.Inventory.Where(i => i.StoreId == storeId && i.ProductId == p.Id).Select(i => i.Quantity).FirstOrDefault(),
-        });
-        if (q.InStockOnly && storeId != null) withStock = withStock.Where(x => x.Stock > 0);
+        // Without a store there is no stock to look at: sort by name and report 0. (Keeping the two cases
+        // apart matters: EF cannot translate "order by a constant", which a shared query would produce.)
+        if (q.StoreId is not { } storeId)
+            return products.OrderBy(p => p.Name).Select(p => new ProductWithStock { P = p, Stock = 0 }).Select(ToDto);
 
-        return withStock
-            .OrderByDescending(x => x.Stock > 0).ThenBy(x => x.p.Name)
-            .Select(x => new ProductDto(x.p.Id, x.p.CategoryId, x.p.Category!.Name, x.p.Name, x.p.Description, x.p.ImageUrl, x.p.Icon,
-                x.p.Unit, x.p.Mrp, x.p.Price,
-                x.p.Mrp > 0 ? (int)Math.Round((x.p.Mrp - x.p.Price) * 100 / x.p.Mrp) : 0,
-                x.p.IsActive, x.Stock));
+        var withStock = products.Select(p => new ProductWithStock
+        {
+            P = p,
+            Stock = db.Inventory.Where(i => i.StoreId == storeId && i.ProductId == p.Id).Select(i => i.Quantity).FirstOrDefault(),
+        });
+        if (q.InStockOnly) withStock = withStock.Where(x => x.Stock > 0);
+        return withStock.OrderByDescending(x => x.Stock > 0).ThenBy(x => x.P.Name).Select(ToDto);
+    }
+
+    private static readonly System.Linq.Expressions.Expression<Func<ProductWithStock, ProductDto>> ToDto = x =>
+        new ProductDto(x.P.Id, x.P.CategoryId, x.P.Category!.Name, x.P.Name, x.P.Description, x.P.ImageUrl, x.P.Icon,
+            x.P.Unit, x.P.Mrp, x.P.Price,
+            x.P.Mrp > 0 ? (int)Math.Round((x.P.Mrp - x.P.Price) * 100 / x.P.Mrp) : 0,
+            x.P.IsActive, x.Stock);
+
+    public sealed class ProductWithStock
+    {
+        public required Product P { get; init; }
+        public int Stock { get; init; }
     }
 }
 
@@ -123,7 +137,9 @@ public record UpsertProductBody(
     [Required, StringLength(30)] string Unit,
     [Range(0.01, 1_000_000)] decimal Mrp,
     [Range(0.01, 1_000_000)] decimal Price,
-    bool IsActive = true) : IValidatableObject
+    bool IsActive = true,
+    // Only used when creating: puts this many in stock at every store, so the product can be sold right away.
+    [Range(0, 100_000)] int? InitialStock = null) : IValidatableObject
 {
     public IEnumerable<ValidationResult> Validate(ValidationContext _)
     {
@@ -181,6 +197,9 @@ public class AdminCatalogController(AppDbContext db) : ControllerBase
         var p = new Product { Name = "", Unit = "" };
         Apply(p, body);
         db.Products.Add(p);
+        if (body.InitialStock is > 0)
+            foreach (var storeId in await db.Stores.Select(s => s.Id).ToListAsync(ct))
+                db.Inventory.Add(new InventoryItem { StoreId = storeId, ProductId = p.Id, Quantity = body.InitialStock.Value });
         await db.SaveChangesAsync(ct);
         return await LoadProduct(p.Id, ct);
     }
@@ -195,12 +214,43 @@ public class AdminCatalogController(AppDbContext db) : ControllerBase
         return await LoadProduct(p.Id, ct);
     }
 
-    /// <summary>Products are never hard-deleted (old orders point at them); this hides them instead.</summary>
+    /// <summary>
+    /// Deletes a product. A product that was ever ordered is hidden instead (old orders keep a copy of its
+    /// name and price, but reports still group by it), so the answer says which one happened.
+    /// </summary>
     [HttpDelete("products/{id:guid}")]
-    public async Task<IActionResult> DeactivateProduct(Guid id, CancellationToken ct)
+    public async Task<DeleteResult> DeleteProduct(Guid id, CancellationToken ct)
     {
-        var n = await db.Products.Where(p => p.Id == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.IsActive, false), ct);
-        return n == 0 ? throw AppException.NotFound("Product") : NoContent();
+        if (!await db.Products.AnyAsync(p => p.Id == id, ct)) throw AppException.NotFound("Product");
+        if (await db.OrderItems.AnyAsync(i => i.ProductId == id, ct))
+        {
+            await db.Products.Where(p => p.Id == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.IsActive, false), ct);
+            return new DeleteResult(Deleted: false, Hidden: true,
+                "This product is in past orders, so it was hidden from customers instead of deleted.");
+        }
+        var strategy = db.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            await db.CartItems.Where(c => c.ProductId == id).ExecuteDeleteAsync(ct);
+            await db.Inventory.Where(i => i.ProductId == id).ExecuteDeleteAsync(ct);
+            await db.Products.Where(p => p.Id == id).ExecuteDeleteAsync(ct);
+            await tx.CommitAsync(ct);
+        });
+        return new DeleteResult(Deleted: true, Hidden: false, "Product deleted.");
+    }
+
+    /// <summary>Deletes an empty category. One that still has products must be emptied (or hidden) first.</summary>
+    [HttpDelete("categories/{id:guid}")]
+    public async Task<DeleteResult> DeleteCategory(Guid id, CancellationToken ct)
+    {
+        if (!await db.Categories.AnyAsync(c => c.Id == id, ct)) throw AppException.NotFound("Category");
+        var count = await db.Products.CountAsync(p => p.CategoryId == id, ct);
+        if (count > 0)
+            throw AppException.Conflict("category_not_empty",
+                $"This category still has {count} product{(count == 1 ? "" : "s")}. Move or delete them first, or untick \"Visible in the app\" to hide the category.");
+        await db.Categories.Where(c => c.Id == id).ExecuteDeleteAsync(ct);
+        return new DeleteResult(Deleted: true, Hidden: false, "Category deleted.");
     }
 
     [HttpGet("stores")]
@@ -265,7 +315,7 @@ public class AdminCatalogController(AppDbContext db) : ControllerBase
     }
 
     private async Task<ProductDto> LoadProduct(Guid id, CancellationToken ct) =>
-        await CatalogQueries.Products(db, new ProductQuery(null, null, null), activeOnly: false).FirstAsync(p => p.Id == id, ct);
+        await CatalogQueries.Products(db, new ProductQuery(null, null, null), activeOnly: false, onlyId: id).FirstAsync(ct);
 
     private async Task SaveUnique(CancellationToken ct, string message)
     {

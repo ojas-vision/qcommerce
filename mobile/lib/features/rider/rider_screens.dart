@@ -102,11 +102,11 @@ class _RiderHomeState extends State<RiderHome> {
             ? const Center(child: CircularProgressIndicator())
             : ListView(padding: const EdgeInsets.all(16), children: [
                 Card(
-                  color: s.isOnline ? Brand.green : Colors.white,
+                  color: s.isOnline ? Brand.success : Colors.white,
                   child: SwitchListTile(
                     value: s.isOnline,
                     onChanged: _busy ? null : _toggle,
-                    activeColor: Brand.lime,
+                    activeColor: Brand.accent,
                     title: Text(
                         s.isOnline ? 'You are online' : 'You are offline',
                         style: TextStyle(

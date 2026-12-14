@@ -1,26 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// Ojas brand: leaf green + lime yellow on warm off-white.
+/// Ojas brand: saffron + turmeric on warm cream (a farsan shop's colours).
 class Brand {
-  static const green = Color(0xFF0B6B3A);
-  static const greenDark = Color(0xFF063D22);
-  static const greenLight = Color(0xFFE3F4E8);
-  static const lime = Color(0xFFFFD23F);
-  static const limeLight = Color(0xFFFFF6CC);
-  static const ink = Color(0xFF14231B);
-  static const ink2 = Color(0xFF4A5A50);
-  static const ink3 = Color(0xFF7C8A81);
-  static const line = Color(0xFFE4E8E1);
-  static const bg = Color(0xFFF6F7F2);
+  static const primary = Color(0xFFC2410C); // saffron, buttons and highlights
+  static const primaryDark = Color(0xFF7A2410);
+  static const primaryLight = Color(0xFFFFEDE0);
+  static const accent = Color(0xFFFFC828); // turmeric
+  static const accentLight = Color(0xFFFFF4D1);
+  static const success = Color(0xFF2B8A3E);
+  static const successLight = Color(0xFFE3F5E6);
+  static const ink = Color(0xFF2B1A12);
+  static const ink2 = Color(0xFF6B5448);
+  static const ink3 = Color(0xFF9A8578);
+  static const line = Color(0xFFEFE3D8);
+  static const bg = Color(0xFFFFF9F3);
   static const red = Color(0xFFC8372D);
+
+  /// The logo's tile gradient, also used for hero banners.
+  static const gradient = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFFFF913C), Color(0xFFD63A14)]);
 }
 
 ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(
-      seedColor: Brand.green,
-      primary: Brand.green,
-      secondary: Brand.lime,
+      seedColor: Brand.primary,
+      primary: Brand.primary,
+      secondary: Brand.accent,
       surface: Colors.white);
   return ThemeData(
     useMaterial3: true,
@@ -42,7 +50,7 @@ ThemeData buildTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: Brand.green,
+        backgroundColor: Brand.primary,
         minimumSize: const Size(0, 48),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
@@ -50,10 +58,10 @@ ThemeData buildTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: Brand.green,
+        foregroundColor: Brand.primary,
         minimumSize: const Size(0, 44),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        side: const BorderSide(color: Brand.green),
+        side: const BorderSide(color: Brand.primary),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -67,10 +75,10 @@ ThemeData buildTheme() {
           borderSide: const BorderSide(color: Brand.line)),
       focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Brand.green, width: 1.6)),
+          borderSide: const BorderSide(color: Brand.primary, width: 1.6)),
     ),
     navigationBarTheme: const NavigationBarThemeData(
-        backgroundColor: Colors.white, indicatorColor: Brand.limeLight),
+        backgroundColor: Colors.white, indicatorColor: Brand.accentLight),
     chipTheme: const ChipThemeData(side: BorderSide(color: Brand.line)),
   );
 }
@@ -103,8 +111,8 @@ Color statusColor(String s) => switch (s) {
       'Accepted' => const Color(0xFF2563A8),
       'Packing' => const Color(0xFF6B46C1),
       'ReadyForPickup' => const Color(0xFF8A6A00),
-      'OutForDelivery' => Brand.green,
-      'Delivered' => Brand.green,
+      'OutForDelivery' => Brand.success,
+      'Delivered' => Brand.success,
       'Cancelled' || 'Rejected' => Brand.red,
       _ => Brand.ink3,
     };

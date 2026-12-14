@@ -52,7 +52,7 @@ import { LogoComponent } from '../shared/ui';
   `,
   styles: `
     .wrap { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 40px; padding: 40px max(24px, 8vw);
-      background: radial-gradient(circle at 15% 20%, #FFF6CC 0, transparent 40%), linear-gradient(160deg, #F6F7F2, #E3F4E8); }
+      background: radial-gradient(circle at 15% 20%, #FFE3C7 0, transparent 42%), radial-gradient(circle at 85% 85%, #FFF1C2 0, transparent 38%), linear-gradient(160deg, #FFF9F3, #FFEFE2); }
     .hero h1 { font-size: 34px; margin: 18px 0 8px; letter-spacing: -.5px; }
     .hero p { font-size: 16px; color: var(--ink-2); max-width: 440px; }
     .hero ul { padding-left: 18px; color: var(--ink-2); line-height: 1.8; }
@@ -63,7 +63,7 @@ import { LogoComponent } from '../shared/ui';
     .code { font-size: 22px; letter-spacing: 8px; height: 48px; text-align: center; }
     .demo { display: grid; gap: 6px; padding-top: 12px; border-top: 1px dashed var(--line); }
     .demo .btn { justify-content: flex-start; }
-    .dev { color: var(--green-700); }
+    .dev { color: var(--brand-700); }
     @media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
   `,
 })

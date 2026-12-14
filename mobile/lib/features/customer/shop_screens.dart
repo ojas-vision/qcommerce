@@ -12,9 +12,11 @@ import 'address_screen.dart';
 import 'cart_screen.dart';
 import 'shop_state.dart';
 
-/// Home tab: delivery promise, address, search, categories and popular products.
+/// Home tab: delivery promise, address, search, offers, categories and bestsellers.
 class ShopHome extends StatefulWidget {
-  const ShopHome({super.key});
+  /// Opens the Categories tab of the bottom bar.
+  final VoidCallback? onSeeAllCategories;
+  const ShopHome({super.key, this.onSeeAllCategories});
   @override
   State<ShopHome> createState() => _ShopHomeState();
 }
@@ -59,22 +61,6 @@ class _ShopHomeState extends State<ShopHome> {
           },
           child: CustomScrollView(slivers: [
             SliverToBoxAdapter(child: _Header(shop: shop)),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: GestureDetector(
-                  onTap: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const SearchScreen())),
-                  child: AbsorbPointer(
-                    child: TextField(
-                        decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.search),
-                            hintText: 'Search "milk", "atta", "chips"…',
-                            isDense: true)),
-                  ),
-                ),
-              ),
-            ),
             if (shop.storeError != null)
               SliverToBoxAdapter(
                 child: Padding(
@@ -88,7 +74,10 @@ class _ShopHomeState extends State<ShopHome> {
                   ),
                 ),
               ),
-            const SliverToBoxAdapter(child: _SectionTitle('Shop by category')),
+            const SliverToBoxAdapter(child: _Offers()),
+            SliverToBoxAdapter(
+                child: _SectionTitle('Shop by category',
+                    action: 'See all', onAction: widget.onSeeAllCategories)),
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               sliver: SliverGrid.count(
@@ -97,7 +86,7 @@ class _ShopHomeState extends State<ShopHome> {
                 crossAxisSpacing: 10,
                 childAspectRatio: .74,
                 children: [
-                  for (final c in _categories)
+                  for (final c in _categories.take(8))
                     InkWell(
                       borderRadius: BorderRadius.circular(14),
                       onTap: () => Navigator.push(
@@ -125,7 +114,8 @@ class _ShopHomeState extends State<ShopHome> {
                 ],
               ),
             ),
-            const SliverToBoxAdapter(child: _SectionTitle('Popular near you')),
+            const SliverToBoxAdapter(
+                child: _SectionTitle('Bestsellers near you')),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
               sliver: SliverGrid.count(
@@ -164,57 +154,173 @@ class _Header extends StatelessWidget {
   const _Header({required this.shop});
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: Row(children: [
-        const OjasLogo(size: 40),
-        const SizedBox(width: 12),
-        Expanded(
-          child: InkWell(
-            onTap: () => showAddressPicker(context),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
-                shop.store != null
-                    ? 'Delivery in ${shop.store!.etaMinutes} minutes'
-                    : (shop.loading
-                        ? 'Finding your store…'
-                        : 'Choose a delivery address'),
-                style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -.3),
-              ),
-              Row(children: [
-                Flexible(
-                  child: Text(
-                    shop.address == null
-                        ? 'Add an address'
-                        : '${shop.address!.label} · ${shop.address!.short}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Brand.ink2),
-                  ),
-                ),
-                const Icon(Icons.keyboard_arrow_down, size: 18),
-              ]),
+    const white = TextStyle(color: Colors.white);
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: Brand.gradient,
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+      child: Column(children: [
+        Row(children: [
+          Container(
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.white54, width: 1.5)),
+            child: const OjasLogo(size: 40),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: InkWell(
+              onTap: () => showAddressPicker(context),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      shop.store != null
+                          ? 'Delivery in ${shop.store!.etaMinutes} minutes'
+                          : (shop.loading
+                              ? 'Finding your store…'
+                              : 'Choose a delivery address'),
+                      style: white.copyWith(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: -.3),
+                    ),
+                    Row(children: [
+                      Flexible(
+                        child: Text(
+                          shop.address == null
+                              ? 'Add an address'
+                              : '${shop.address!.label} · ${shop.address!.short}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: white.copyWith(color: const Color(0xFFFFE8D6)),
+                        ),
+                      ),
+                      const Icon(Icons.keyboard_arrow_down,
+                          size: 18, color: Colors.white),
+                    ]),
+                  ]),
+            ),
+          ),
+          RoleSwitcher(session: context.watch<Session>()),
+        ]),
+        const SizedBox(height: 14),
+        GestureDetector(
+          onTap: () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => const SearchScreen())),
+          child: Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: const [
+                  BoxShadow(
+                      color: Color(0x33000000),
+                      blurRadius: 12,
+                      offset: Offset(0, 4))
+                ]),
+            child: const Row(children: [
+              Icon(Icons.search, color: Brand.primary),
+              SizedBox(width: 10),
+              Text('Search "fafda", "khakhra", "sev"…',
+                  style: TextStyle(color: Brand.ink3, fontSize: 15)),
             ]),
           ),
         ),
-        RoleSwitcher(session: context.watch<Session>()),
       ]),
+    );
+  }
+}
+
+/// Horizontally scrolling offer cards. Static for the demo; a real app would load them from the API.
+class _Offers extends StatelessWidget {
+  const _Offers();
+  static const _items = [
+    (
+      '🍥',
+      'Morning fafda-jalebi',
+      'Hot from the kadhai, 7–11 am',
+      [Color(0xFFFFE3C7), Color(0xFFFFC98F)]
+    ),
+    (
+      '🎁',
+      'Festive gift boxes',
+      'Mithai + namkeen combos',
+      [Color(0xFFFFE0E6), Color(0xFFFFB3C1)]
+    ),
+    (
+      '🆓',
+      'Free delivery',
+      'On orders above ₹199',
+      [Color(0xFFE3F5E6), Color(0xFFB9E6C2)]
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 112,
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        scrollDirection: Axis.horizontal,
+        itemCount: _items.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (_, i) {
+          final (emoji, title, sub, colors) = _items[i];
+          return Container(
+            width: 250,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+                gradient: LinearGradient(colors: colors),
+                borderRadius: BorderRadius.circular(18)),
+            child: Row(children: [
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(title,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 15,
+                              color: Brand.ink)),
+                      const SizedBox(height: 4),
+                      Text(sub,
+                          style: const TextStyle(
+                              color: Brand.ink2, fontSize: 12.5)),
+                    ]),
+              ),
+              Text(emoji, style: const TextStyle(fontSize: 40)),
+            ]),
+          );
+        },
+      ),
     );
   }
 }
 
 class _SectionTitle extends StatelessWidget {
   final String text;
-  const _SectionTitle(this.text);
+  final String? action;
+  final VoidCallback? onAction;
+  const _SectionTitle(this.text, {this.action, this.onAction});
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
-        child: Text(text,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        padding: const EdgeInsets.fromLTRB(16, 20, 8, 8),
+        child: Row(children: [
+          Expanded(
+            child: Text(text,
+                style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -.2)),
+          ),
+          if (action != null && onAction != null)
+            TextButton(onPressed: onAction, child: Text('$action ›')),
+        ]),
       );
 }
 
@@ -228,7 +334,7 @@ class CartBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Material(
-        color: Brand.green,
+        color: Brand.primary,
         borderRadius: BorderRadius.circular(14),
         elevation: 4,
         child: InkWell(
@@ -248,8 +354,8 @@ class CartBar extends StatelessWidget {
               ),
               const Text('View cart',
                   style: TextStyle(
-                      color: Brand.lime, fontWeight: FontWeight.w800)),
-              const Icon(Icons.chevron_right, color: Brand.lime),
+                      color: Brand.accent, fontWeight: FontWeight.w800)),
+              const Icon(Icons.chevron_right, color: Brand.accent),
             ]),
           ),
         ),
@@ -318,7 +424,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                     border: Border(
                         right: BorderSide(
                             color: c.id == _selected.id
-                                ? Brand.green
+                                ? Brand.primary
                                 : Colors.transparent,
                             width: 3)),
                   ),
@@ -446,6 +552,94 @@ class _SearchScreenState extends State<SearchScreen> {
                               .catchError((e) => showError(context, e))),
                   ],
                 ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: const CartBar(),
+    );
+  }
+}
+
+/// Bottom-bar Categories tab: every category as a big tile.
+class CategoriesTab extends StatefulWidget {
+  const CategoriesTab({super.key});
+  @override
+  State<CategoriesTab> createState() => _CategoriesTabState();
+}
+
+class _CategoriesTabState extends State<CategoriesTab> {
+  List<Category>? _categories;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final list = await context.read<Api>().categories();
+      if (mounted) setState(() => _categories = list);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _categories = []);
+        showError(context, e);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cats = _categories;
+    return Scaffold(
+      appBar: AppBar(
+          title: const Text('Categories',
+              style: TextStyle(fontWeight: FontWeight.w900))),
+      body: cats == null
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _load,
+              child: GridView.builder(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 1.25),
+                itemCount: cats.length,
+                itemBuilder: (_, i) {
+                  final c = cats[i];
+                  final color = hexColor(c.color);
+                  return Material(
+                    color: color,
+                    borderRadius: BorderRadius.circular(20),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => CategoryScreen(
+                                  categories: cats, initial: c))),
+                      child: Stack(children: [
+                        Positioned(
+                          right: -6,
+                          bottom: -10,
+                          child: Text(c.icon ?? '🛒',
+                              style: const TextStyle(fontSize: 64)),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Text(c.name,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 15.5,
+                                  height: 1.15,
+                                  color: Brand.ink)),
+                        ),
+                      ]),
+                    ),
+                  );
+                },
+              ),
+            ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: const CartBar(),
     );

@@ -9,11 +9,11 @@ void main() {
       'phone': '+919000000005',
       'name': 'Meera',
       'roles': ['Customer', 'Rider', 'Unknown'],
-      'store': {'id': 's1', 'name': 'Ojas Indiranagar'},
+      'store': {'id': 's1', 'name': 'Ojas Satellite'},
       'isActive': true,
     });
     expect(u.roles, [Role.customer, Role.rider]);
-    expect(u.store!.name, 'Ojas Indiranagar');
+    expect(u.store!.name, 'Ojas Satellite');
     expect(roleToApi(Role.storeStaff), 'StoreStaff');
   });
 

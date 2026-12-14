@@ -1,6 +1,6 @@
 # Ojas: quick-commerce, end to end
 
-Ojas is a learning project that does what a 10-minute grocery app does. Customers order from the nearest dark store, staff pack the order, a rider picks it up and delivers it, and an admin runs the business.
+Ojas is a quick-delivery app for a **farsan** shop (fafda, khaman, sev, jalebi and friends), built as a learning project. It works like a 10-minute grocery app: customers order from the nearest store, staff pack the order, a rider picks it up and delivers it, and an admin runs the business.
 The name, the logo (`branding/ojas-logo.svg`, a citrus slice that doubles as the "O"), the colours and the UI are all original.
 
 | Part | Tech | Folder |
@@ -40,7 +40,7 @@ This does three things:
 - Opens the **API** in its own window at http://localhost:5116. Interactive API docs are at http://localhost:5116/docs.
 - Opens the **web console** in its own window at http://localhost:4200.
 
-The first API start creates the tables and loads demo data: 2 stores, 8 categories, about 45 products and 5 users.
+The first API start creates the tables and loads demo data: 2 stores in Ahmedabad, 8 farsan categories, about 55 products and 5 users.
 
 Then start the mobile app:
 
@@ -119,11 +119,11 @@ You log in with a phone number and a one-time code. Locally no SMS is sent: the 
 
 | Phone | Name | Roles | Where |
 |---|---|---|---|
-| 9000000004 | Chitra | Customer | Home address in Koramangala |
-| 9000000002 | Sanjay | Store staff | Ojas Koramangala |
-| 9000000003 | Ravi | Rider | Ojas Koramangala |
+| 9000000004 | Chitra | Customer | Home address in Navrangpura, Ahmedabad |
+| 9000000002 | Sanjay | Store staff | Ojas Navrangpura |
+| 9000000003 | Ravi | Rider | Ojas Navrangpura |
 | 9000000001 | Asha | Admin + Customer | all stores |
-| 9000000005 | Meera | Customer + Rider | Ojas Indiranagar |
+| 9000000005 | Meera | Customer + Rider | Ojas Satellite |
 
 Any other number signs up as a new customer.
 

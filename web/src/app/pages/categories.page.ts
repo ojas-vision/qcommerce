@@ -10,7 +10,7 @@ import { ModalComponent } from '../shared/ui';
   imports: [FormsModule, ModalComponent],
   template: `
     <div class="page">
-      <div class="page-head"><h1>Categories</h1><button class="btn btn-primary" (click)="draft.set({ name: '', icon: '🛒', color: '#E3F4E1', sortOrder: items().length, isActive: true })">+ New category</button></div>
+      <div class="page-head"><h1>Categories</h1><button class="btn btn-primary" (click)="draft.set({ name: '', icon: '🥟', color: '#FFE8D6', sortOrder: items().length, isActive: true })">+ New category</button></div>
       <div class="tiles">
         @for (c of items(); track c.id) {
           <button class="card tile" [class.inactive]="!c.isActive" (click)="draft.set({ ...c })">
@@ -30,6 +30,7 @@ import { ModalComponent } from '../shared/ui';
         </div>
         <label class="check"><input type="checkbox" [(ngModel)]="d.isActive" /> Visible in the app</label>
         <ng-container footer>
+          @if (d.id) { <button class="btn btn-danger" (click)="remove(d)">Delete</button><span class="spacer"></span> }
           <button class="btn" (click)="draft.set(null)">Cancel</button>
           <button class="btn btn-primary" (click)="save(d)">Save</button>
         </ng-container>
@@ -39,7 +40,7 @@ import { ModalComponent } from '../shared/ui';
   styles: `
     .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
     .tile { display: grid; justify-items: start; gap: 6px; padding: 16px; text-align: left; cursor: pointer; font: inherit; }
-    .tile:hover { border-color: var(--green-600); }
+    .tile:hover { border-color: var(--brand-600); }
     .tile.inactive { opacity: .55; }
     .ico { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 26px; }
   `,
@@ -59,5 +60,15 @@ export class CategoriesPage implements OnInit {
       this.draft.set(null);
       this.items.set(await this.api.categories());
     } catch { /* toast */ }
+  }
+
+  async remove(d: Partial<Category>) {
+    if (!d.id || !confirm(`Delete the category "${d.name}"?`)) return;
+    try {
+      const r = await this.api.deleteCategory(d.id);
+      this.toast.success(r.message);
+      this.draft.set(null);
+      this.items.set(await this.api.categories());
+    } catch { /* toast shows why, e.g. it still has products */ }
   }
 }

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Ojas.Api.Data;
 
 /// <summary>
-/// Demo data: two dark stores in Bengaluru, 8 categories, ~45 unbranded products with stock, and one user per role.
+/// Demo data for a farsan shop: two stores in Ahmedabad, 8 farsan categories, ~55 products with stock, and one user per role.
 /// Safe to run on every start: it only inserts what is missing.
 /// </summary>
 public static class DbSeeder
@@ -11,10 +11,10 @@ public static class DbSeeder
     public static readonly (string Phone, string Name, Role[] Roles, string? Store)[] DemoUsers =
     [
         ("+919000000001", "Asha (Admin)", [Role.Admin, Role.Customer], null),
-        ("+919000000002", "Sanjay (Store staff)", [Role.StoreStaff], "Ojas Koramangala"),
-        ("+919000000003", "Ravi (Rider)", [Role.Rider], "Ojas Koramangala"),
+        ("+919000000002", "Sanjay (Store staff)", [Role.StoreStaff], "Ojas Navrangpura"),
+        ("+919000000003", "Ravi (Rider)", [Role.Rider], "Ojas Navrangpura"),
         ("+919000000004", "Chitra (Customer)", [Role.Customer], null),
-        ("+919000000005", "Meera (Customer + Rider)", [Role.Customer, Role.Rider], "Ojas Indiranagar"),
+        ("+919000000005", "Meera (Customer + Rider)", [Role.Customer, Role.Rider], "Ojas Satellite"),
     ];
 
     public static async Task SeedAsync(AppDbContext db, ILogger logger, CancellationToken ct = default)
@@ -22,8 +22,8 @@ public static class DbSeeder
         if (!await db.Stores.AnyAsync(ct))
         {
             db.Stores.AddRange(
-                new Store { Name = "Ojas Koramangala", Address = "80 Feet Rd, Koramangala 4th Block, Bengaluru 560034", Latitude = 12.9352, Longitude = 77.6245, ServiceRadiusKm = 4 },
-                new Store { Name = "Ojas Indiranagar", Address = "100 Feet Rd, Indiranagar, Bengaluru 560038", Latitude = 12.9719, Longitude = 77.6412, ServiceRadiusKm = 4 });
+                new Store { Name = "Ojas Navrangpura", Address = "C G Road, Navrangpura, Ahmedabad 380009", Latitude = 23.0365, Longitude = 72.5611, ServiceRadiusKm = 4 },
+                new Store { Name = "Ojas Satellite", Address = "Jodhpur Cross Road, Satellite, Ahmedabad 380015", Latitude = 23.0258, Longitude = 72.5073, ServiceRadiusKm = 4 });
             await db.SaveChangesAsync(ct);
             logger.LogInformation("Seeded stores");
         }
@@ -42,7 +42,7 @@ public static class DbSeeder
                 foreach (var (pName, pIcon, unit, mrp, price) in products)
                 {
                     var product = new Product { CategoryId = cat.Id, Name = pName, Icon = pIcon, Unit = unit, Mrp = mrp, Price = price,
-                        Description = $"{pName}, {unit}. Delivered fresh from your nearest Ojas store." };
+                        Description = $"{pName}, {unit}. Made fresh and delivered from your nearest Ojas store." };
                     db.Products.Add(product);
                     // Deterministic but varied stock so some items show as low or out of stock.
                     var i = 0;
@@ -71,8 +71,8 @@ public static class DbSeeder
             if (roles.Contains(Role.Customer))
                 db.Addresses.Add(new Address
                 {
-                    UserId = user.Id, Label = "Home", Line1 = "12, 5th Cross, 6th Block", Line2 = "Near Sony Signal",
-                    City = "Bengaluru", Pincode = "560095", Latitude = 12.9372, Longitude = 77.6271,
+                    UserId = user.Id, Label = "Home", Line1 = "B-14, Shanti Park Society", Line2 = "Near Swastik Char Rasta",
+                    City = "Ahmedabad", Pincode = "380009", Latitude = 23.0395, Longitude = 72.5580,
                 });
             if (roles.Contains(Role.Rider))
                 db.RiderStatuses.Add(new RiderStatus { UserId = user.Id, IsOnline = false });
@@ -83,55 +83,61 @@ public static class DbSeeder
     private static string Slug(string s) =>
         System.Text.RegularExpressions.Regex.Replace(s.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
 
+    // (category, emoji, tile colour, products: (name, emoji, pack size, MRP, price))
     private static readonly (string Name, string Icon, string Color, (string, string, string, decimal, decimal)[] Products)[] Catalog =
     [
-        ("Fruits & Vegetables", "🥦", "#E3F4E1",
+        ("Fresh Farsan", "🥟", "#FFE8D6",
         [
-            ("Bananas (Robusta)", "🍌", "6 pcs", 60, 49), ("Apples (Shimla)", "🍎", "4 pcs", 180, 149),
-            ("Onions", "🧅", "1 kg", 50, 39), ("Tomatoes (Local)", "🍅", "500 g", 40, 29),
-            ("Potatoes", "🥔", "1 kg", 45, 35), ("Fresh Coriander", "🌿", "100 g", 20, 12),
-            ("Carrots (Ooty)", "🥕", "500 g", 50, 42), ("Green Chillies", "🌶️", "100 g", 15, 10),
-            ("Lemons", "🍋", "4 pcs", 30, 22),
+            ("Fafda", "🥖", "250 g", 100, 90), ("Khaman Dhokla", "🧀", "500 g", 130, 120),
+            ("Nylon Khaman", "🧀", "500 g", 150, 135), ("White Dhokla", "🍰", "500 g", 120, 110),
+            ("Khandvi", "🌯", "250 g", 140, 125), ("Patra", "🥬", "250 g", 120, 105),
+            ("Punjabi Samosa", "🥟", "4 pcs", 80, 72), ("Lilva Kachori", "🧆", "6 pcs", 120, 108),
+            ("Methi Gota", "🧆", "250 g", 90, 80), ("Kutchi Dabeli", "🍔", "2 pcs", 70, 60),
         ]),
-        ("Dairy, Bread & Eggs", "🥛", "#E8F1FB",
+        ("Jalebi & Mithai", "🍥", "#FFE0E6",
         [
-            ("Toned Milk", "🥛", "500 ml", 28, 27), ("Farm Eggs", "🥚", "6 pcs", 60, 54),
-            ("Whole Wheat Bread", "🍞", "400 g", 55, 50), ("Fresh Paneer", "🧀", "200 g", 95, 85),
-            ("Salted Butter", "🧈", "100 g", 58, 56), ("Set Curd", "🥣", "400 g", 45, 40),
+            ("Jalebi", "🍥", "250 g", 120, 110), ("Mohanthal", "🍫", "250 g", 220, 199),
+            ("Kaju Katli", "💠", "250 g", 380, 345), ("Kesar Shrikhand", "🍨", "500 g", 180, 160),
+            ("Sweet Ghughra", "🥟", "250 g", 160, 145), ("Sukhdi", "🍪", "250 g", 140, 125),
+            ("Basundi", "🍮", "500 ml", 190, 175), ("Gulab Jamun", "🍡", "8 pcs", 150, 135),
         ]),
-        ("Snacks & Munchies", "🍿", "#FFF3DC",
+        ("Namkeen & Sev", "🥜", "#FFF1C2",
         [
-            ("Salted Potato Chips", "🥔", "52 g", 20, 20), ("Roasted Peanuts", "🥜", "200 g", 70, 59),
-            ("Butter Popcorn", "🍿", "90 g", 45, 38), ("Masala Peanuts", "🥜", "150 g", 55, 45),
-            ("Dark Chocolate Bar", "🍫", "100 g", 120, 99), ("Digestive Biscuits", "🍪", "250 g", 60, 52),
+            ("Ratlami Sev", "🌶️", "400 g", 140, 125), ("Nylon Sev", "🍝", "400 g", 120, 108),
+            ("Bhavnagari Gathiya", "🥢", "400 g", 150, 135), ("Tikha Gathiya", "🌶️", "400 g", 150, 135),
+            ("Aloo Bhujia", "🥔", "400 g", 130, 115), ("Salted Moong Dal", "🫘", "400 g", 140, 125),
+            ("Masala Peanuts", "🥜", "400 g", 110, 95), ("Navratan Mixture", "🥣", "400 g", 160, 142),
+            ("Poha Chevdo", "🍚", "400 g", 120, 105), ("Cornflakes Chevdo", "🌽", "400 g", 140, 125),
         ]),
-        ("Cold Drinks & Juices", "🧃", "#FDE7EC",
+        ("Khakhra & Thepla", "🫓", "#F5E6D0",
         [
-            ("Mango Juice", "🥭", "1 L", 110, 95), ("Orange Juice", "🍊", "1 L", 120, 99),
-            ("Sparkling Water", "💧", "750 ml", 60, 55), ("Coconut Water", "🥥", "200 ml", 50, 45),
-            ("Iced Lemon Tea", "🍋", "350 ml", 40, 35),
+            ("Plain Khakhra", "🫓", "200 g", 80, 72), ("Methi Khakhra", "🫓", "200 g", 85, 76),
+            ("Jeera Khakhra", "🫓", "200 g", 85, 76), ("Masala Khakhra", "🫓", "200 g", 90, 80),
+            ("Methi Thepla", "🫓", "8 pcs", 100, 90), ("Bajra Bhakhri", "🫓", "6 pcs", 90, 80),
         ]),
-        ("Atta, Rice & Dal", "🌾", "#F5EEE0",
+        ("Chakri, Mathri & Puri", "🌀", "#EDE4FF",
         [
-            ("Whole Wheat Atta", "🌾", "5 kg", 290, 249), ("Basmati Rice", "🍚", "1 kg", 160, 135),
-            ("Toor Dal", "🫘", "1 kg", 180, 159), ("Moong Dal", "🫘", "500 g", 90, 79),
-            ("Sunflower Oil", "🫗", "1 L", 165, 145), ("Iodised Salt", "🧂", "1 kg", 28, 25),
+            ("Rice Chakri", "🌀", "250 g", 120, 108), ("Methi Mathri", "🍪", "250 g", 110, 99),
+            ("Farsi Puri", "🫓", "250 g", 100, 90), ("Masala Puri", "🍘", "250 g", 100, 90),
+            ("Chorafali", "🥢", "200 g", 120, 105), ("Sakkarpara", "🍬", "250 g", 110, 99),
         ]),
-        ("Breakfast & Instant Food", "🥣", "#EEE8FB",
+        ("Chutneys & Pickles", "🫙", "#E3F5E6",
         [
-            ("Rolled Oats", "🥣", "1 kg", 199, 169), ("Corn Flakes", "🥣", "475 g", 190, 165),
-            ("Instant Noodles", "🍜", "4 x 70 g", 60, 56), ("Poha (Thick)", "🍚", "500 g", 50, 42),
-            ("Wildflower Honey", "🍯", "250 g", 160, 139),
+            ("Kadhi Chutney (for Fafda)", "🥣", "200 g", 60, 50), ("Green Chutney", "🌿", "200 g", 60, 50),
+            ("Sweet Tamarind Chutney", "🫙", "250 g", 80, 70), ("Mango Chhundo", "🥭", "400 g", 220, 195),
+            ("Gor Keri Pickle", "🥭", "400 g", 200, 179), ("Papaya Sambharo", "🥗", "200 g", 70, 60),
+            ("Fried Green Chillies", "🌶️", "100 g", 40, 35),
         ]),
-        ("Personal Care", "🧴", "#E2F6F4",
+        ("Gift Boxes & Combos", "🎁", "#FFE3EC",
         [
-            ("Herbal Bath Soap", "🧼", "3 x 100 g", 120, 99), ("Mint Toothpaste", "🪥", "150 g", 99, 89),
-            ("Aloe Shampoo", "🧴", "340 ml", 260, 219), ("Hand Wash Refill", "🧴", "750 ml", 149, 119),
+            ("Fafda-Jalebi Breakfast Combo", "🍥", "Serves 2", 240, 199), ("Diwali Namkeen Box", "🎁", "1 kg", 650, 549),
+            ("Mithai Gift Box", "🎁", "500 g", 600, 520), ("Tea-time Snack Hamper", "🧺", "4 packs", 520, 449),
         ]),
-        ("Cleaning Essentials", "🧽", "#F0F0F0",
+        ("Chai & Drinks", "☕", "#E6F0FA",
         [
-            ("Dishwash Liquid", "🧽", "500 ml", 110, 99), ("Detergent Powder", "🧺", "1 kg", 140, 119),
-            ("Floor Cleaner", "🫧", "1 L", 199, 169), ("Garbage Bags (Medium)", "🗑️", "30 pcs", 120, 95),
+            ("Masala Chai Premix", "☕", "200 g", 150, 129), ("Chaas (Buttermilk)", "🥛", "500 ml", 30, 25),
+            ("Kesar Lassi", "🥛", "200 ml", 50, 45), ("Variyali Sharbat", "🧃", "750 ml", 160, 140),
+            ("Kokum Sharbat", "🧃", "750 ml", 170, 150),
         ]),
     ];
 }

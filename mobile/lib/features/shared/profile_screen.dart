@@ -23,7 +23,7 @@ class ProfileScreen extends StatelessWidget {
         Card(
           child: ListTile(
             leading: const CircleAvatar(
-                backgroundColor: Brand.lime,
+                backgroundColor: Brand.accent,
                 child: Icon(Icons.person, color: Brand.ink)),
             title: Text(u.displayName,
                 style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -52,7 +52,7 @@ class ProfileScreen extends StatelessWidget {
                         ? Text(u.store!.name)
                         : null,
                 trailing: r == session.activeRole
-                    ? const Icon(Icons.check_circle, color: Brand.green)
+                    ? const Icon(Icons.check_circle, color: Brand.primary)
                     : null,
                 onTap: () {
                   session.switchRole(r);

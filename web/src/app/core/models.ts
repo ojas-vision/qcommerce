@@ -33,6 +33,8 @@ export interface Product {
   isActive: boolean; stock: number;
 }
 
+export interface DeleteResult { deleted: boolean; hidden: boolean; message: string; }
+
 export interface InventoryRow {
   productId: string; productName: string; categoryName: string; unit: string; imageUrl: string | null; icon: string | null;
   price: number; quantity: number; updatedAt: string | null;

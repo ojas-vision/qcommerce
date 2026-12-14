@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from './config';
-import { Category, Dashboard, InventoryRow, Order, OrderSummary, Paged, Product, Role, Store, User } from './models';
+import { Category, Dashboard, DeleteResult, InventoryRow, Order, OrderSummary, Paged, Product, Role, Store, User } from './models';
 
 type Query = Record<string, string | number | boolean | null | undefined>;
 
@@ -20,7 +20,7 @@ export class ApiService {
   private get<T>(path: string, q?: Query) { return firstValueFrom(this.http.get<T>(`${API_URL}${path}`, { params: params(q) })); }
   private post<T>(path: string, body: unknown = {}, q?: Query) { return firstValueFrom(this.http.post<T>(`${API_URL}${path}`, body, { params: params(q) })); }
   private put<T>(path: string, body: unknown, q?: Query) { return firstValueFrom(this.http.put<T>(`${API_URL}${path}`, body, { params: params(q) })); }
-  private del(path: string) { return firstValueFrom(this.http.delete(`${API_URL}${path}`)); }
+  private del<T = unknown>(path: string) { return firstValueFrom(this.http.delete<T>(`${API_URL}${path}`)); }
 
   // Admin
   dashboard() { return this.get<Dashboard>('/api/admin/dashboard'); }
@@ -41,7 +41,8 @@ export class ApiService {
 
   products(q: Query) { return this.get<Paged<Product>>('/api/admin/products', q); }
   saveProduct(p: Partial<Product>) { return p.id ? this.put<Product>(`/api/admin/products/${p.id}`, p) : this.post<Product>('/api/admin/products', p); }
-  deactivateProduct(id: string) { return this.del(`/api/admin/products/${id}`); }
+  deleteProduct(id: string) { return this.del<DeleteResult>(`/api/admin/products/${id}`); }
+  deleteCategory(id: string) { return this.del<DeleteResult>(`/api/admin/categories/${id}`); }
 
   // Store staff (admins pass storeId)
   storeQueue(q: Query) { return this.get<Paged<OrderSummary>>('/api/store/orders', q); }

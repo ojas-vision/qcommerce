@@ -11,7 +11,7 @@ import { ModalComponent } from '../shared/ui';
   imports: [FormsModule, ModalComponent],
   template: `
     <div class="page">
-      <div class="page-head"><h1>Dark stores</h1><button class="btn btn-primary" (click)="draft.set({ name: '', address: '', latitude: 12.97, longitude: 77.59, serviceRadiusKm: 4, isOpen: true })">+ New store</button></div>
+      <div class="page-head"><h1>Dark stores</h1><button class="btn btn-primary" (click)="draft.set({ name: '', address: '', latitude: 23.03, longitude: 72.56, serviceRadiusKm: 4, isOpen: true })">+ New store</button></div>
       <div class="card"><div class="table-wrap"><table class="table">
         <thead><tr><th>Store</th><th>Address</th><th>Location</th><th>Radius</th><th>Status</th><th></th></tr></thead>
         <tbody>

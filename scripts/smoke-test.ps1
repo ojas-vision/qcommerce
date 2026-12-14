@@ -72,7 +72,7 @@ $order = Call POST "/api/orders" $c @{ addressId = $address.id; slotType = "Expr
 Write-Host "  Order $($order.orderNumber) is $($order.status), delivery code $($order.deliveryCode)"
 
 Step "Store: inventory"
-$inv = Call GET "/api/store/inventory?search=milk" $s
+$inv = Call GET "/api/store/inventory?search=sev" $s
 $low = Call GET "/api/store/inventory?lowStockOnly=true&pageSize=5" $s
 $adj = Call POST "/api/store/inventory/$($inv.items[0].productId)/adjust" $s @{ delta = 1 }
 Write-Host "  $($inv.items[0].productName): $($inv.items[0].quantity) -> $($adj.quantity); $($low.total) low-stock items"
@@ -93,7 +93,7 @@ Expect-Fail 409 { Call POST "/api/rider/orders/$($order.id)/pickup" $r } "rider 
 
 Call POST "/api/store/orders/$($order.id)/ready" $s | Out-Null
 Call POST "/api/rider/orders/$($order.id)/pickup" $r | Out-Null
-Call POST "/api/rider/location" $r @{ latitude = 12.9365; longitude = 77.6260 } | Out-Null
+Call POST "/api/rider/location" $r @{ latitude = 23.0380; longitude = 72.5595 } | Out-Null
 Expect-Fail 400 { Call POST "/api/rider/orders/$($order.id)/deliver" $r @{ deliveryCode = "0000" } } "wrong delivery code is refused"
 $done = Call POST "/api/rider/orders/$($order.id)/deliver" $r @{ deliveryCode = $order.deliveryCode }
 Write-Host "  Final status: $($done.status), payment $($done.paymentStatus)"
@@ -118,6 +118,21 @@ $dash = Call GET "/api/admin/dashboard" $a
 Write-Host "  Orders today: $($dash.ordersToday), revenue today Rs.$($dash.revenueToday), riders online: $($dash.ridersOnline)"
 $list = Call GET "/api/admin/orders?search=$($order.orderNumber)" $a
 if ($list.total -ne 1) { throw "Admin cannot find the order" }
+
+Step "Admin: catalogue masters (add, edit, delete)"
+$tag = Get-Random -Maximum 99999
+$cat = Call POST "/api/admin/categories" $a @{ name = "Smoke Test $tag"; color = "#FFE8D6"; sortOrder = 99; isActive = $false }
+$prod = Call POST "/api/admin/products" $a @{ categoryId = $cat.id; name = "Smoke Khakhra $tag"; unit = "200 g"; mrp = 80; price = 72; isActive = $true; initialStock = 7 }
+$prod = Call PUT "/api/admin/products/$($prod.id)" $a @{ categoryId = $cat.id; name = "Smoke Khakhra $tag"; unit = "200 g"; mrp = 80; price = 70; isActive = $true }
+$row = (Call GET "/api/store/inventory?search=Smoke%20Khakhra%20$tag" $s).items[0]
+if ($row.quantity -ne 7) { throw "Starting stock was not set (got $($row.quantity))" }
+Expect-Fail 409 { Call DELETE "/api/admin/categories/$($cat.id)" $a } "a category that still has products cannot be deleted"
+$del = Call DELETE "/api/admin/products/$($prod.id)" $a
+if (-not $del.deleted) { throw "A never-ordered product should be deleted, not hidden" }
+$del = Call DELETE "/api/admin/categories/$($cat.id)" $a
+if (-not $del.deleted) { throw "Empty category was not deleted" }
+Expect-Fail 403 { Call DELETE "/api/admin/categories/$($cat.id)" $s } "store staff cannot delete categories"
+Write-Host "  Created, edited and deleted a category and a product (starting stock 7 in each store)"
 
 Call PUT "/api/rider/status" $r @{ isOnline = $false } | Out-Null
 Write-Host "`nAll checks passed." -ForegroundColor Green

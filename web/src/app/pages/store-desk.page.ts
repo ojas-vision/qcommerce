@@ -57,7 +57,7 @@ const COLUMNS: Column[] = [
                       <button class="btn btn-danger btn-sm" [disabled]="busy() === o.id" (click)="reject(o)">Reject</button>
                     }
                     @case ('Accepted') { <button class="btn btn-primary btn-sm" [disabled]="busy() === o.id" (click)="act(o, 'start-packing')">Start packing</button> }
-                    @case ('Packing') { <button class="btn btn-lime btn-sm" [disabled]="busy() === o.id" (click)="act(o, 'ready')">Ready for pickup</button> }
+                    @case ('Packing') { <button class="btn btn-accent btn-sm" [disabled]="busy() === o.id" (click)="act(o, 'ready')">Ready for pickup</button> }
                   }
                 </div>
               </article>
@@ -74,11 +74,11 @@ const COLUMNS: Column[] = [
     .count { background: #fff; border-radius: 999px; padding: 0 8px; font-weight: 700; font-size: 12px; }
     .hint { margin: 2px 4px 8px; }
     .ticket { padding: 10px 12px; margin-bottom: 8px; display: grid; gap: 4px; transition: box-shadow .3s; }
-    .ticket.fresh { box-shadow: 0 0 0 2px var(--lime-400), var(--shadow); }
+    .ticket.fresh { box-shadow: 0 0 0 2px var(--accent-400), var(--shadow); }
     .ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .actions { margin-top: 4px; flex-wrap: wrap; }
     .slot { color: var(--purple); font-weight: 600; }
-    .rider { color: var(--green-700); font-weight: 600; }
+    .rider { color: var(--brand-700); font-weight: 600; }
   `,
 })
 export class StoreDeskPage implements OnInit {

@@ -72,11 +72,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(
                         fontSize: 34,
                         fontWeight: FontWeight.w900,
-                        color: Brand.green,
+                        color: Brand.primary,
                         letterSpacing: -0.5)),
               ]),
               const SizedBox(height: 20),
-              const Text('Groceries in minutes.',
+              const Text('Fresh farsan in minutes.',
                   style: TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.w900,
@@ -125,7 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text('Development mode: your code is $_devCode',
-                        style: const TextStyle(color: Brand.green)),
+                        style: const TextStyle(color: Brand.primary)),
                   ),
                 const SizedBox(height: 14),
                 TextField(

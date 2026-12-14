@@ -30,7 +30,7 @@ Future<void> showAddressPicker(BuildContext context) {
                       style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text('${a.short}, ${a.city} ${a.pincode}'),
                   trailing: a.id == shop.address?.id
-                      ? const Icon(Icons.check_circle, color: Brand.green)
+                      ? const Icon(Icons.check_circle, color: Brand.primary)
                       : null,
                   onTap: () async {
                     Navigator.pop(ctx);
@@ -57,10 +57,10 @@ Future<void> showAddressPicker(BuildContext context) {
 
 /// Demo locations, because the dev build has no GPS/maps plugin. Add `geolocator` + a map picker for real devices.
 const _demoSpots = [
-  ('Koramangala 5th Block', 12.9348, 77.6189, '560095'),
-  ('HSR Layout', 12.9116, 77.6389, '560102'),
-  ('Indiranagar', 12.9784, 77.6408, '560038'),
-  ('Whitefield (not served)', 12.9698, 77.7500, '560066'),
+  ('Navrangpura', 23.0372, 72.5566, '380009'),
+  ('Vastrapur', 23.0370, 72.5290, '380015'),
+  ('Satellite', 23.0270, 72.5170, '380015'),
+  ('Gandhinagar (not served)', 23.2156, 72.6369, '382010'),
 ];
 
 class AddressFormScreen extends StatefulWidget {
@@ -73,7 +73,7 @@ class _AddressFormScreenState extends State<AddressFormScreen> {
   final _form = GlobalKey<FormState>();
   final _line1 = TextEditingController();
   final _line2 = TextEditingController();
-  final _city = TextEditingController(text: 'Bengaluru');
+  final _city = TextEditingController(text: 'Ahmedabad');
   final _pincode = TextEditingController();
   String _label = 'Home';
   int _spot = 0;

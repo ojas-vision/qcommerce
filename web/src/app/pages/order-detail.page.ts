@@ -75,9 +75,9 @@ import { StatusBadgeComponent } from '../shared/ui';
   styles: `
     .layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; align-items: start; }
     .right { text-align: right; }
-    .timeline { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 12px; border-left: 2px solid var(--green-100); }
+    .timeline { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 12px; border-left: 2px solid var(--brand-100); }
     .timeline li { padding-left: 14px; position: relative; }
-    .timeline li::before { content: ""; position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--green-700); }
+    .timeline li::before { content: ""; position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--brand-700); }
     @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
   `,
 })

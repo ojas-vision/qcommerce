@@ -81,7 +81,7 @@ import { StatusBadgeComponent } from '../shared/ui';
     .two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-bottom: 14px; }
     .chart { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding-top: 16px; }
     .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; }
-    .bar { width: 100%; max-width: 42px; min-height: 2px; border-radius: 6px 6px 2px 2px; background: linear-gradient(var(--green-600), var(--green-700)); }
+    .bar { width: 100%; max-width: 42px; min-height: 2px; border-radius: 6px 6px 2px 2px; background: linear-gradient(var(--brand-600), var(--brand-700)); }
     .val { font-size: 12px; font-weight: 700; }
     .pipeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0; }
     .stage { display: grid; justify-items: center; text-align: center; gap: 2px; background: var(--bg); border-radius: 10px; padding: 12px 4px; }

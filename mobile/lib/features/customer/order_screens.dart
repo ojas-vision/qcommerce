@@ -214,7 +214,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   ),
                 if (o.deliveryCode != null && !o.isFinal)
                   Card(
-                    color: Brand.limeLight,
+                    color: Brand.accentLight,
                     child: ListTile(
                       leading: const Icon(Icons.pin_outlined),
                       title: const Text('Delivery code'),
@@ -233,7 +233,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                     child: Card(
                       child: ListTile(
                         leading: const CircleAvatar(
-                            backgroundColor: Brand.greenLight,
+                            backgroundColor: Brand.primaryLight,
                             child: Text('🛵')),
                         title: Text(o.rider!.display,
                             style:
@@ -324,7 +324,7 @@ class _Hero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-          color: order.isFinal ? Colors.white : Brand.green,
+          color: order.isFinal ? Colors.white : Brand.primary,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Brand.line)),
       child: Row(children: [
@@ -371,7 +371,7 @@ class _Steps extends StatelessWidget {
               dense: true,
               leading: Icon(
                   i <= idx ? Icons.check_circle : Icons.radio_button_unchecked,
-                  color: i <= idx ? Brand.green : Brand.line),
+                  color: i <= idx ? Brand.primary : Brand.line),
               title: Text(statusLabels[steps[i]] ?? steps[i],
                   style: TextStyle(
                       fontWeight: i == idx ? FontWeight.w800 : FontWeight.w500,
@@ -436,7 +436,7 @@ class _TrackPainter extends CustomPainter {
           p,
           17,
           Paint()
-            ..color = Brand.green
+            ..color = Brand.primary
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2);
       final tp = TextPainter(

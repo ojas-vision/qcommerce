@@ -86,7 +86,7 @@ class _CartScreenState extends State<CartScreen> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Row(children: [
-                        const Icon(Icons.bolt, color: Brand.green),
+                        const Icon(Icons.bolt, color: Brand.primary),
                         const SizedBox(width: 6),
                         Text(
                             _slot == null
@@ -138,7 +138,8 @@ class _CartScreenState extends State<CartScreen> {
                       child: Text(
                           'Add ${rupees(cart.freeDeliveryAbove - cart.subtotal)} more for free delivery',
                           style: const TextStyle(
-                              color: Brand.green, fontWeight: FontWeight.w600)),
+                              color: Brand.primary,
+                              fontWeight: FontWeight.w600)),
                     ),
                   const _H('Delivery slot'),
                   Wrap(spacing: 8, runSpacing: 4, children: [
@@ -164,7 +165,8 @@ class _CartScreenState extends State<CartScreen> {
                               '${shop.address!.short}, ${shop.address!.city}'),
                       trailing: const Text('Change',
                           style: TextStyle(
-                              color: Brand.green, fontWeight: FontWeight.w700)),
+                              color: Brand.primary,
+                              fontWeight: FontWeight.w700)),
                       onTap: () => showAddressPicker(context),
                     ),
                   ),
