@@ -73,7 +73,13 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Runs right before sign-out while the tokens still work (e.g. to stop push to this phone).
+  Future<void> Function()? beforeLogout;
+
   Future<void> logout() async {
+    try {
+      await beforeLogout?.call();
+    } catch (_) {/* signing out must always work */}
     final token = _refresh;
     _access = _refresh = null;
     user = null;

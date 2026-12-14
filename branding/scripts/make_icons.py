@@ -132,6 +132,13 @@ def main():
     if old_color.exists():
         old_color.unlink()
 
+    # Android status-bar icon for push notifications: white shape on transparent (Android tints it).
+    for folder, px in {"mdpi": 24, "hdpi": 36, "xhdpi": 48, "xxhdpi": 72, "xxxhdpi": 96}.items():
+        shape = render(px, tile=None, mark_scale=1.25)
+        white = Image.new("RGBA", shape.size, (255, 255, 255, 0))
+        white.putalpha(shape.getchannel("A"))
+        save(white, res / f"drawable-{folder}/ic_notification.png")
+
     # iOS: square and opaque (iOS rounds the corners itself).
     ios = MOBILE / "ios/Runner/Assets.xcassets/AppIcon.appiconset"
     for f in ios.glob("Icon-App-*.png"):
@@ -144,6 +151,9 @@ def main():
     for px in (192, 512):
         save(render(px), web / f"icons/Icon-{px}.png")
         save(render(px, tile="square", mark_scale=0.8), web / f"icons/Icon-maskable-{px}.png")
+
+    # Web console: PNG icon for desktop notifications (Windows doesn't show SVG there).
+    save(render(192), ROOT / "web/public/icon-192.png")
 
     ico = MOBILE / "windows/runner/resources/app_icon.ico"
     render(256).save(ico, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])

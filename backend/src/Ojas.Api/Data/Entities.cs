@@ -252,3 +252,26 @@ public class RiderStatus
     public double? Longitude { get; set; }
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
+
+/// <summary>One message in a user's notification inbox (the bell in the app).</summary>
+public class Notification
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid UserId { get; set; }
+    public required string Kind { get; set; }      // e.g. "order.accepted": lets the app pick an icon or screen
+    public required string Title { get; set; }
+    public required string Body { get; set; }
+    public Guid? OrderId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? ReadAt { get; set; }
+}
+
+/// <summary>A phone that can receive push notifications (a Firebase Cloud Messaging token).</summary>
+public class DeviceToken
+{
+    public required string Token { get; set; }
+    public Guid UserId { get; set; }
+    public string Platform { get; set; } = "android";
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset LastSeenAt { get; set; } = DateTimeOffset.UtcNow;
+}

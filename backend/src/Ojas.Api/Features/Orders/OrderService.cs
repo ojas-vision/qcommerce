@@ -7,7 +7,7 @@ using Ojas.Api.Realtime;
 
 namespace Ojas.Api.Features.Orders;
 
-public class OrderService(AppDbContext db, IOrderNotifier notifier, ILogger<OrderService> logger)
+public class OrderService(AppDbContext db, IOrderNotifier notifier, Features.Notifications.OrderAlerts alerts, ILogger<OrderService> logger)
 {
     public IQueryable<Order> WithDetails() =>
         db.Orders.Include(o => o.Items).Include(o => o.History).Include(o => o.Customer).Include(o => o.Store).Include(o => o.Rider);
@@ -101,12 +101,14 @@ public class OrderService(AppDbContext db, IOrderNotifier notifier, ILogger<Orde
         logger.LogInformation("Order {OrderNumber} placed by {CustomerId} at store {StoreId}", order.OrderNumber, customerId, store.Id);
         var full = await GetAsync(order.Id, ct);
         await notifier.OrderChangedAsync(full);
+        await alerts.OrderChangedAsync(full, previous: null, riderAssigned: false, byUserId: customerId, ct);
         return full;
     }
 
     /// <summary>Moves an order along the workflow and records who did it. Callers check permissions first.</summary>
     public async Task<Order> TransitionAsync(Order order, OrderAction action, Guid byUserId, string? note, CancellationToken ct)
     {
+        var previous = order.Status;
         var next = OrderWorkflow.Apply(order.Status, action);
         var strategy = db.Database.CreateExecutionStrategy();
         await strategy.ExecuteAsync(async () =>
@@ -135,6 +137,7 @@ public class OrderService(AppDbContext db, IOrderNotifier notifier, ILogger<Orde
         });
 
         await notifier.OrderChangedAsync(order);
+        await alerts.OrderChangedAsync(order, previous, riderAssigned: false, byUserId, ct);
         return order;
     }
 
@@ -158,6 +161,7 @@ public class OrderService(AppDbContext db, IOrderNotifier notifier, ILogger<Orde
 
         await db.Entry(order).Reference(o => o.Rider).LoadAsync(ct);
         await notifier.OrderChangedAsync(order);
+        await alerts.OrderChangedAsync(order, order.Status, riderAssigned: true, riderId, ct);
         return order;
     }
 

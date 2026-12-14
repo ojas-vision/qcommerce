@@ -40,11 +40,15 @@ class Realtime extends ChangeNotifier {
   bool connected = false;
   final _orders = StreamController<OrderEvent>.broadcast();
   final _locations = StreamController<RiderLocation>.broadcast();
+  final _notifications = StreamController<Map<String, dynamic>>.broadcast();
   final Set<String> _joined = {};
   String? _userId;
 
   Stream<OrderEvent> get orders => _orders.stream;
   Stream<RiderLocation> get riderLocations => _locations.stream;
+
+  /// New notifications for the signed-in user (raw JSON; see AppNotification).
+  Stream<Map<String, dynamic>> get notifications => _notifications.stream;
 
   void _onSession() {
     final id = session.user?.id;
@@ -71,6 +75,10 @@ class Realtime extends ChangeNotifier {
       if (args != null && args.isNotEmpty)
         _locations
             .add(RiderLocation(Map<String, dynamic>.from(args.first as Map)));
+    });
+    hub.on('notification', (args) {
+      if (args != null && args.isNotEmpty)
+        _notifications.add(Map<String, dynamic>.from(args.first as Map));
     });
     hub.onreconnecting(({error}) => _setConnected(false));
     hub.onreconnected(({connectionId}) async {

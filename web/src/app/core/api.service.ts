@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from './config';
-import { Category, Dashboard, DeleteResult, InventoryRow, Order, OrderSummary, Paged, Product, Role, Store, User } from './models';
+import { Category, Dashboard, DeleteResult, InventoryRow, Order, OrderSummary, Paged, Product, Role, Store, User, AppNotification } from './models';
 
 type Query = Record<string, string | number | boolean | null | undefined>;
 
@@ -24,6 +24,13 @@ export class ApiService {
 
   // Admin
   dashboard() { return this.get<Dashboard>('/api/admin/dashboard'); }
+
+  // Notifications (the bell)
+  notifications() { return this.get<Paged<AppNotification>>('/api/notifications', { pageSize: 30 }); }
+  unreadNotifications() { return this.get<{ count: number }>('/api/notifications/unread-count'); }
+  readNotification(id: string) { return this.post<void>(`/api/notifications/${id}/read`); }
+  readAllNotifications() { return this.post<void>('/api/notifications/read-all'); }
+  testNotification() { return this.post<{ devices: number; pushEnabled: boolean }>('/api/notifications/test'); }
   adminOrders(q: Query) { return this.get<Paged<OrderSummary>>('/api/admin/orders', q); }
   adminCancel(id: string, reason: string) { return this.post<Order>(`/api/admin/orders/${id}/cancel`, { reason }); }
   order(id: string) { return this.get<Order>(`/api/orders/${id}`); }

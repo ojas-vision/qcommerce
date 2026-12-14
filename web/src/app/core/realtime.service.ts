@@ -3,7 +3,7 @@ import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } fro
 import { Subject } from 'rxjs';
 import { AuthService } from './auth.service';
 import { API_URL } from './config';
-import { OrderEvent, RiderLocationEvent } from './models';
+import { AppNotification, OrderEvent, RiderLocationEvent } from './models';
 
 /**
  * One SignalR connection to /hubs/orders for the whole app. The server decides which events this user
@@ -19,6 +19,7 @@ export class RealtimeService {
   readonly connected = signal(false);
   readonly orderUpdated$ = new Subject<OrderEvent>();
   readonly riderLocation$ = new Subject<RiderLocationEvent>();
+  readonly notification$ = new Subject<AppNotification>();
 
   async start() {
     if (this.hub) return;
@@ -35,6 +36,7 @@ export class RealtimeService {
 
     this.hub.on('orderUpdated', (e: OrderEvent) => this.orderUpdated$.next(e));
     this.hub.on('riderLocation', (e: RiderLocationEvent) => this.riderLocation$.next(e));
+    this.hub.on('notification', (n: AppNotification) => this.notification$.next(n));
     this.hub.onreconnecting(() => this.connected.set(false));
     this.hub.onreconnected(async () => {
       this.connected.set(true);

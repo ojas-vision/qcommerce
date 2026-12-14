@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'core/api.dart';
 import 'core/models.dart';
+import 'core/notifications.dart';
 import 'core/realtime.dart';
 import 'core/session.dart';
 import 'features/admin/admin_screens.dart';
@@ -11,10 +12,14 @@ import 'features/customer/order_screens.dart';
 import 'features/customer/shop_screens.dart';
 import 'features/customer/shop_state.dart';
 import 'features/rider/rider_screens.dart';
+import 'features/shared/notifications_ui.dart';
 import 'features/shared/profile_screen.dart';
 import 'features/store/store_screens.dart';
 import 'ui/theme.dart';
 import 'ui/widgets.dart';
+
+/// Lets notification taps open screens from outside the widget tree.
+final navigatorKey = GlobalKey<NavigatorState>();
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +38,9 @@ class OjasApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: session),
         Provider(create: (_) => Api(session)),
         ChangeNotifierProvider(create: (_) => Realtime(session)),
+        ChangeNotifierProvider(
+            create: (c) => Notifications(session, c.read<Realtime>())
+              ..onOpen = (n) => openNotification(n, session)),
         // Above MaterialApp so pushed screens (cart, category, search) share the same cart.
         ChangeNotifierProvider(create: (c) => ShopState(c.read<Api>())),
       ],
@@ -40,10 +48,42 @@ class OjasApp extends StatelessWidget {
         title: 'Ojas',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
+        navigatorKey: navigatorKey,
+        // The banner sits above every screen, so it shows wherever the user is.
+        builder: (context, child) => NotificationBannerHost(child: child!),
         home: const RoleRouter(),
       ),
     );
   }
+}
+
+/// Opens what a tapped notification is about, switching to the right role first if needed.
+Future<void> openNotification(AppNotification n, Session session) async {
+  final nav = navigatorKey.currentState;
+  final user = session.user;
+  if (nav == null || user == null) return;
+  nav.popUntil((r) => r.isFirst);
+  final orderId = n.orderId;
+
+  Future<void> asRole(Role r) async {
+    if (session.activeRole != r && user.roles.contains(r)) {
+      await session.switchRole(r);
+      await Future.delayed(const Duration(milliseconds: 250));
+    }
+  }
+
+  if (n.kind == 'order.new') return asRole(Role.storeStaff); // the queue is the store's home screen
+  if (n.kind.startsWith('delivery.')) {
+    await asRole(Role.rider);
+    if (n.kind == 'delivery.ready' && orderId != null) {
+      nav.push(MaterialPageRoute(builder: (_) => DeliveryScreen(orderId: orderId)));
+    }
+    return;
+  }
+  if (orderId == null) return;
+  if (session.activeRole == Role.storeStaff || session.activeRole == Role.admin) return;
+  await asRole(Role.customer);
+  nav.push(MaterialPageRoute(builder: (_) => OrderTrackingScreen(orderId: orderId)));
 }
 
 /// One app, every role: after sign-in this shows the screens for the user's active role.

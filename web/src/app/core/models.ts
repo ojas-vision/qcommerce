@@ -85,3 +85,5 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   Cancelled: 'Cancelled',
   Rejected: 'Rejected',
 };
+
+export interface AppNotification { id: string; kind: string; title: string; body: string; orderId: string | null; createdAt: string; read: boolean; }

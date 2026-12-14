@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/api.dart';
 import '../../core/models.dart';
 import '../../core/realtime.dart';
+import '../shared/notifications_ui.dart';
 import '../../core/session.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
@@ -90,6 +91,7 @@ class _RiderHomeState extends State<RiderHome> {
             style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           RoleSwitcher(session: session),
+          const NotificationBell(),
           IconButton(
               icon: const Icon(Icons.person_outline),
               onPressed: () => Navigator.push(context,

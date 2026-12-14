@@ -134,5 +134,19 @@ if (-not $del.deleted) { throw "Empty category was not deleted" }
 Expect-Fail 403 { Call DELETE "/api/admin/categories/$($cat.id)" $s } "store staff cannot delete categories"
 Write-Host "  Created, edited and deleted a category and a product (starting stock 7 in each store)"
 
+Step "Notifications: inbox, unread count, device registration"
+# The order above was delivered, so the customer must have the "Delivered" notification, and the store the "New order" one.
+$custNotes = (Call GET "/api/notifications?pageSize=20" $c).items
+if (-not ($custNotes | Where-Object { $_.kind -eq "order.delivered" -and $_.orderId -eq $order.id })) { throw "Customer did not get the Delivered notification" }
+$staffNotes = (Call GET "/api/notifications?pageSize=50" $s).items
+if (-not ($staffNotes | Where-Object { $_.kind -eq "order.new" -and $_.orderId -eq $order.id })) { throw "Store staff did not get the New order notification" }
+Call POST "/api/notifications/read-all" $c | Out-Null
+if ((Call GET "/api/notifications/unread-count" $c).count -ne 0) { throw "read-all did not clear the unread count" }
+Call PUT "/api/notifications/devices" $c @{ token = "smoke-test-device-$tag"; platform = "android" } | Out-Null
+$t = Call POST "/api/notifications/test" $c
+if ($t.devices -lt 1) { throw "Device token was not registered" }
+Call POST "/api/notifications/devices/unregister" $c @{ token = "smoke-test-device-$tag" } | Out-Null
+Write-Host "  Customer and store got their notifications; push is $(if ($t.pushEnabled) { 'ON (Firebase)' } else { 'off (logged only)' })"
+
 Call PUT "/api/rider/status" $r @{ isOnline = $false } | Out-Null
 Write-Host "`nAll checks passed." -ForegroundColor Green

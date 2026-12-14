@@ -23,6 +23,10 @@ services:
         value: "true"
       - key: Cors__Origins
         value: https://ojas-web.onrender.com
+      # Push notifications: paste the whole Firebase service-account JSON here in the Render dashboard
+      # (see docs/FIREBASE.md). Leave it empty and pushes are only logged.
+      - key: Firebase__CredentialsJson
+        sync: false
       # Demo mode: everyone logs in with 123456 and no SMS is sent. Remove both before real users arrive.
       - key: Otp__DevFixedCode
         value: "123456"

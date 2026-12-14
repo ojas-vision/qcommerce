@@ -27,3 +27,7 @@ mobile/**/ephemeral/
 .idea/
 .vscode/
 !.vscode/extensions.json
+
+# Firebase keys: never commit (see docs/FIREBASE.md)
+backend/secrets/
+mobile/android/app/google-services.json

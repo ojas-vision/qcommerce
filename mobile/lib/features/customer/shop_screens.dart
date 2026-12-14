@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/api.dart';
 import '../../core/models.dart';
 import '../../core/session.dart';
+import '../shared/notifications_ui.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'address_screen.dart';
@@ -205,6 +206,7 @@ class _Header extends StatelessWidget {
             ),
           ),
           RoleSwitcher(session: context.watch<Session>()),
+          const NotificationBell(onDark: true),
         ]),
         const SizedBox(height: 14),
         GestureDetector(

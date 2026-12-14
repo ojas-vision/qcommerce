@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using Ojas.Api.Common;
 using Ojas.Api.Data;
 using Ojas.Api.Features.Auth;
+using Ojas.Api.Features.Notifications;
 using Ojas.Api.Features.Orders;
 using Ojas.Api.Features.Payments;
 using Ojas.Api.Realtime;
@@ -76,6 +77,23 @@ builder.Services.AddScoped<OrderService>();
 builder.Services.AddSingleton<IOrderNotifier, SignalROrderNotifier>();
 builder.Services.AddSingleton<IPaymentGateway, MockRazorpayGateway>();
 builder.Services.AddHostedService<UnpaidOrderExpiryJob>();
+
+// Notifications: inbox + live banner + push. Push goes through Firebase when its credentials are present
+// (see docs/FIREBASE.md); otherwise pushes are only logged, so everything else still works.
+builder.Services.Configure<FirebaseOptions>(config.GetSection(FirebaseOptions.Section));
+builder.Services.AddSingleton<PushQueue>();
+builder.Services.AddSingleton<IPushSender>(sp =>
+{
+    var options = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<FirebaseOptions>>().Value;
+    var log = sp.GetRequiredService<ILoggerFactory>().CreateLogger("Firebase");
+    var messaging = FirebasePushSender.TryCreate(options, builder.Environment.ContentRootPath, log);
+    return messaging is null
+        ? new LogPushSender(sp.GetRequiredService<ILogger<LogPushSender>>())
+        : new FirebasePushSender(messaging, sp.GetRequiredService<ILogger<FirebasePushSender>>());
+});
+builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<OrderAlerts>();
+builder.Services.AddHostedService<PushWorker>();
 
 // ── Web plumbing ──────────────────────────────────────────────────────────
 builder.Services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
