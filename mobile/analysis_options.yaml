@@ -1,0 +1,6 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # `dart format` on older SDKs wraps one-line ifs; allow them without braces.
+    curly_braces_in_flow_control_structures: false

@@ -44,16 +44,23 @@ public class InventoryController(AppDbContext db) : ControllerBase
     public async Task<PagedResult<InventoryRow>> List([FromQuery] InventoryQuery q, CancellationToken ct)
     {
         var storeId = await StoreAccess.ResolveAsync(db, User, q.StoreId, ct);
-        var query =
-            from p in db.Products.Where(p => p.IsActive)
-            join i in db.Inventory.Where(i => i.StoreId == storeId) on p.Id equals i.ProductId into inv
-            from i in inv.DefaultIfEmpty()
-            select new InventoryRow(p.Id, p.Name, p.Category!.Name, p.Unit, p.ImageUrl, p.Icon, p.Price,
-                i == null ? 0 : i.Quantity, i == null ? null : i.UpdatedAt);
+        var products = db.Products.Where(p => p.IsActive);
+        if (!string.IsNullOrWhiteSpace(q.Search)) products = products.Where(p => EF.Functions.ILike(p.Name, $"%{q.Search.Trim()}%"));
 
-        if (!string.IsNullOrWhiteSpace(q.Search)) query = query.Where(r => EF.Functions.ILike(r.ProductName, $"%{q.Search.Trim()}%"));
-        if (q.LowStockOnly) query = query.Where(r => r.Quantity <= LowStockThreshold);
-        return await query.OrderBy(r => r.Quantity).ThenBy(r => r.ProductName).ToPagedAsync(q, ct);
+        // Filter and sort on an anonymous shape (EF can translate that), then project to the DTO last.
+        // Products without an inventory row count as 0 in stock.
+        var rows = products.Select(p => new
+        {
+            p,
+            Item = db.Inventory.FirstOrDefault(i => i.StoreId == storeId && i.ProductId == p.Id),
+        });
+        if (q.LowStockOnly) rows = rows.Where(x => x.Item == null || x.Item.Quantity <= LowStockThreshold);
+
+        return await rows
+            .OrderBy(x => x.Item == null ? 0 : x.Item.Quantity).ThenBy(x => x.p.Name)
+            .Select(x => new InventoryRow(x.p.Id, x.p.Name, x.p.Category!.Name, x.p.Unit, x.p.ImageUrl, x.p.Icon, x.p.Price,
+                x.Item == null ? 0 : x.Item.Quantity, x.Item == null ? null : x.Item.UpdatedAt))
+            .ToPagedAsync(q, ct);
     }
 
     [HttpPut("{productId:guid}")]

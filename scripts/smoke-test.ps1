@@ -71,6 +71,12 @@ Step "Customer: place a cash-on-delivery order"
 $order = Call POST "/api/orders" $c @{ addressId = $address.id; slotType = "Express"; paymentMethod = "CashOnDelivery" }
 Write-Host "  Order $($order.orderNumber) is $($order.status), delivery code $($order.deliveryCode)"
 
+Step "Store: inventory"
+$inv = Call GET "/api/store/inventory?search=milk" $s
+$low = Call GET "/api/store/inventory?lowStockOnly=true&pageSize=5" $s
+$adj = Call POST "/api/store/inventory/$($inv.items[0].productId)/adjust" $s @{ delta = 1 }
+Write-Host "  $($inv.items[0].productName): $($inv.items[0].quantity) -> $($adj.quantity); $($low.total) low-stock items"
+
 Step "Store: accept, pack, ready"
 $queue = Call GET "/api/store/orders" $s
 if (-not ($queue.items | Where-Object id -eq $order.id)) { throw "Order not in store queue" }
