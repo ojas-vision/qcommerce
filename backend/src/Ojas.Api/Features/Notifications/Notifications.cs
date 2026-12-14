@@ -84,7 +84,7 @@ public class OrderAlerts(AppDbContext db, NotificationService notifications, ILo
 
                 case OrderStatus.Delivered:
                     await notifications.SendAsync([o.CustomerId], "order.delivered", "🎉 Delivered",
-                        $"Order {no} has been delivered. Enjoy your farsan!", o.Id, ct);
+                        $"Order {no} has been delivered. Enjoy!", o.Id, ct);
                     break;
 
                 case OrderStatus.Cancelled or OrderStatus.Rejected:

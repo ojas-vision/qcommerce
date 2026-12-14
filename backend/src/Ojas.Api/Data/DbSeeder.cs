@@ -3,7 +3,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Ojas.Api.Data;
 
 /// <summary>
-/// Demo data for a farsan shop: two stores in Ahmedabad, 8 farsan categories, ~55 products with stock, and one user per role.
+/// Sample data so the app has something to show: two stores in Ahmedabad, 8 categories, ~55 products with stock, and
+/// one user per role. Only loaded into an empty database; after that the catalogue is whatever the admin sets up.
 /// Safe to run on every start: it only inserts what is missing.
 /// </summary>
 public static class DbSeeder
@@ -86,7 +87,7 @@ public static class DbSeeder
     // (category, emoji, tile colour, products: (name, emoji, pack size, MRP, price))
     private static readonly (string Name, string Icon, string Color, (string, string, string, decimal, decimal)[] Products)[] Catalog =
     [
-        ("Fresh Farsan", "🥟", "#FFE8D6",
+        ("Fresh Snacks", "🥟", "#FFE8D6",
         [
             ("Fafda", "🥖", "250 g", 100, 90), ("Khaman Dhokla", "🧀", "500 g", 130, 120),
             ("Nylon Khaman", "🧀", "500 g", 150, 135), ("White Dhokla", "🍰", "500 g", 120, 110),

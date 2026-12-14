@@ -61,7 +61,7 @@ class _ShopHomeState extends State<ShopHome> {
             await _load(shop);
           },
           child: CustomScrollView(slivers: [
-            SliverToBoxAdapter(child: _Header(shop: shop)),
+            SliverToBoxAdapter(child: _Header(shop: shop, categories: _categories)),
             if (shop.storeError != null)
               SliverToBoxAdapter(
                 child: Padding(
@@ -75,7 +75,7 @@ class _ShopHomeState extends State<ShopHome> {
                   ),
                 ),
               ),
-            const SliverToBoxAdapter(child: _Offers()),
+            SliverToBoxAdapter(child: _Offers(categories: _categories)),
             SliverToBoxAdapter(
                 child: _SectionTitle('Shop by category',
                     action: 'See all', onAction: widget.onSeeAllCategories)),
@@ -152,7 +152,14 @@ class _ShopHomeState extends State<ShopHome> {
 
 class _Header extends StatelessWidget {
   final ShopState shop;
-  const _Header({required this.shop});
+  final List<Category> categories;
+  const _Header({required this.shop, required this.categories});
+
+  /// e.g. Search "Snacks", "Sweets"… (the shop's own categories), or a plain hint before they load.
+  String _searchHint() {
+    final names = categories.take(2).map((c) => '"${c.name}"').toList();
+    return names.isEmpty ? 'Search products' : 'Search ${names.join(', ')}…';
+  }
   @override
   Widget build(BuildContext context) {
     const white = TextStyle(color: Colors.white);
@@ -224,11 +231,15 @@ class _Header extends StatelessWidget {
                       blurRadius: 12,
                       offset: Offset(0, 4))
                 ]),
-            child: const Row(children: [
-              Icon(Icons.search, color: Brand.primary),
-              SizedBox(width: 10),
-              Text('Search "fafda", "khakhra", "sev"…',
-                  style: TextStyle(color: Brand.ink3, fontSize: 15)),
+            child: Row(children: [
+              const Icon(Icons.search, color: Brand.primary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(_searchHint(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Brand.ink3, fontSize: 15)),
+              ),
             ]),
           ),
         ),
@@ -237,66 +248,76 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Horizontally scrolling offer cards. Static for the demo; a real app would load them from the API.
+/// Horizontally scrolling offer cards, built from whatever the shop sells: the free-delivery offer
+/// plus a card for each of the first categories (set up by the admin in the console).
 class _Offers extends StatelessWidget {
-  const _Offers();
-  static const _items = [
-    (
-      '🍥',
-      'Morning fafda-jalebi',
-      'Hot from the kadhai, 7–11 am',
-      [Color(0xFFFFE3C7), Color(0xFFFFC98F)]
-    ),
-    (
-      '🎁',
-      'Festive gift boxes',
-      'Mithai + namkeen combos',
-      [Color(0xFFFFE0E6), Color(0xFFFFB3C1)]
-    ),
-    (
-      '🆓',
-      'Free delivery',
-      'On orders above ₹199',
-      [Color(0xFFE3F5E6), Color(0xFFB9E6C2)]
-    ),
-  ];
+  final List<Category> categories;
+  const _Offers({required this.categories});
 
   @override
   Widget build(BuildContext context) {
+    final cards = <(String, String, String, List<Color>, Category?)>[
+      (
+        '🛵',
+        'Free delivery',
+        'On orders above ₹199',
+        const [Color(0xFFE3F5E6), Color(0xFFB9E6C2)],
+        null
+      ),
+      for (final c in categories.take(3))
+        (
+          c.icon ?? '🛍️',
+          c.name,
+          'Delivered in minutes',
+          [Colors.white, hexColor(c.color)],
+          c
+        ),
+    ];
     return SizedBox(
       height: 112,
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         scrollDirection: Axis.horizontal,
-        itemCount: _items.length,
+        itemCount: cards.length,
         separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (_, i) {
-          final (emoji, title, sub, colors) = _items[i];
-          return Container(
-            width: 250,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-                gradient: LinearGradient(colors: colors),
-                borderRadius: BorderRadius.circular(18)),
-            child: Row(children: [
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(title,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 15,
-                              color: Brand.ink)),
-                      const SizedBox(height: 4),
-                      Text(sub,
-                          style: const TextStyle(
-                              color: Brand.ink2, fontSize: 12.5)),
-                    ]),
-              ),
-              Text(emoji, style: const TextStyle(fontSize: 40)),
-            ]),
+          final (emoji, title, sub, colors, category) = cards[i];
+          return GestureDetector(
+            onTap: category == null
+                ? null
+                : () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => CategoryScreen(
+                            categories: categories, initial: category))),
+            child: Container(
+              width: 250,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: colors),
+                  borderRadius: BorderRadius.circular(18)),
+              child: Row(children: [
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 15,
+                                color: Brand.ink)),
+                        const SizedBox(height: 4),
+                        Text(sub,
+                            style: const TextStyle(
+                                color: Brand.ink2, fontSize: 12.5)),
+                      ]),
+                ),
+                Text(emoji, style: const TextStyle(fontSize: 40)),
+              ]),
+            ),
           );
         },
       ),

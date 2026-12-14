@@ -76,7 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         letterSpacing: -0.5)),
               ]),
               const SizedBox(height: 20),
-              const Text('Fresh farsan in minutes.',
+              const Text('Delivered in minutes.',
                   style: TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.w900,

@@ -72,7 +72,7 @@ $order = Call POST "/api/orders" $c @{ addressId = $address.id; slotType = "Expr
 Write-Host "  Order $($order.orderNumber) is $($order.status), delivery code $($order.deliveryCode)"
 
 Step "Store: inventory"
-$inv = Call GET "/api/store/inventory?search=sev" $s
+$inv = Call GET "/api/store/inventory?search=$([uri]::EscapeDataString($products.items[0].name))" $s
 $low = Call GET "/api/store/inventory?lowStockOnly=true&pageSize=5" $s
 $adj = Call POST "/api/store/inventory/$($inv.items[0].productId)/adjust" $s @{ delta = 1 }
 Write-Host "  $($inv.items[0].productName): $($inv.items[0].quantity) -> $($adj.quantity); $($low.total) low-stock items"

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// Ojas brand: saffron + turmeric on warm cream (a farsan shop's colours).
+/// Ojas brand: saffron + turmeric on warm cream.
 class Brand {
   static const primary = Color(0xFFC2410C); // saffron, buttons and highlights
   static const primaryDark = Color(0xFF7A2410);
