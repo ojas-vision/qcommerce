@@ -84,6 +84,8 @@ public class HelperTests
         Assert.Equal("app", b.Username);
         Assert.Equal("p@ss", b.Password);
         Assert.Equal(Npgsql.SslMode.Require, b.SslMode);
+        Assert.Equal(10, b.MaxPoolSize);
+        Assert.True(b.NoResetOnClose);
     }
 
     [Fact]

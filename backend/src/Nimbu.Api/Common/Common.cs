@@ -119,7 +119,14 @@ public static class DatabaseUrl
             Database = uri.AbsolutePath.Trim('/'),
             Username = Uri.UnescapeDataString(userInfo[0]),
             Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : null,
+            // Free-tier friendly defaults: a small pool (Neon free allows few direct connections) and a
+            // generous connect timeout because a suspended Neon compute takes a few seconds to wake.
+            MaxPoolSize = int.TryParse(query["pool"], out var pool) ? pool : 10,
+            Timeout = 30,
+            KeepAlive = 30,
         };
+        // Behind Neon's PgBouncer ("-pooler" host) session state is not kept between transactions.
+        if (uri.Host.Contains("-pooler")) b.NoResetOnClose = true;
         var sslMode = query["sslmode"];
         if (!string.IsNullOrEmpty(sslMode) && Enum.TryParse<Npgsql.SslMode>(sslMode.Replace("-", ""), true, out var mode))
             b.SslMode = mode;

@@ -1,0 +1,48 @@
+# Render Blueprint: creates the API (Docker, free plan) and the Angular console (static site, free).
+# The database lives on Neon (free tier), so paste its connection string into DATABASE_URL when Render asks.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: nimbu-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false # you paste the Neon URL in the dashboard; never commit it
+      - key: Jwt__Secret
+        generateValue: true
+      - key: Payments__KeySecret
+        generateValue: true
+      - key: Payments__MockCheckoutEnabled
+        value: "true"
+      - key: Cors__Origins
+        value: https://nimbu-web.onrender.com
+      # Demo mode: everyone logs in with 123456 and no SMS is sent. Remove both before real users arrive.
+      - key: Otp__DevFixedCode
+        value: "123456"
+      - key: Otp__ExposeInResponse
+        value: "true"
+
+  - type: web
+    name: nimbu-web
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && node scripts/write-config.mjs && npx ng build
+    staticPublishPath: dist/web/browser
+    envVars:
+      - key: API_URL
+        value: https://nimbu-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /config.js
+        name: Cache-Control
+        value: no-cache
